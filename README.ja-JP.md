@@ -6,6 +6,8 @@
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
+[![Go Version](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)](https://go.dev/) [![Vue](https://img.shields.io/badge/Vue-3.x-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org/) [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/) [![Kratos](https://img.shields.io/badge/Kratos-2.9-00ADD8?logo=go&logoColor=white)](https://go-kratos.dev/) [![Last Commit](https://img.shields.io/github/last-commit/tx7do/go-wind-wms?style=flat-square)](https://github.com/tx7do/go-wind-wms/commits/main) [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)](https://makeapullrequest.com)
+
 [English](./README.en-US.md) | [中文](./README.md) | **日本語**
 
 </div>
@@ -116,16 +118,7 @@ GoWind WMS はオープンコアモデルを採用しています：オープン
 | 承認レール（汎用） | 汎用承認スケルトン（多段フロー、自己承認禁止、承認結果をサイト内通知） |
 | モバイル業務機能 | PDA スキャン：受入/棚入、出庫確認/検証、庫内移動、承認センター、経営ダッシュボード |
 
-
-
 ## テクノロジースタック
-
-[![Go Version](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
-[![Vue](https://img.shields.io/badge/Vue-3.x-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org/)
-[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/)
-[![Kratos](https://img.shields.io/badge/Kratos-2.9-00ADD8?logo=go&logoColor=white)](https://go-kratos.dev/)
-[![Last Commit](https://img.shields.io/github/last-commit/tx7do/go-wind-wms?style=flat-square)](https://github.com/tx7do/go-wind-wms/commits/main)
-[![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)](https://makeapullrequest.com)
 
 ### バックエンド
 
