@@ -12,7 +12,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	_ "google.golang.org/protobuf/types/known/emptypb"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	reflect "reflect"
 	unsafe "unsafe"
 )
@@ -28,14 +28,17 @@ var File_app_service_v1_i_asn_proto protoreflect.FileDescriptor
 
 const file_app_service_v1_i_asn_proto_rawDesc = "" +
 	"\n" +
-	"\x1aapp/service/v1/i_asn.proto\x12\x0eapp.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto\x1a\x18asn/service/v1/asn.proto2\xa8\x04\n" +
+	"\x1aapp/service/v1/i_asn.proto\x12\x0eapp.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto\x1a\x18asn/service/v1/asn.proto2\xe6\x06\n" +
 	"\n" +
 	"AsnService\x12X\n" +
 	"\x04List\x12\x19.pagination.PagingRequest\x1a\x1f.asn.service.v1.ListAsnResponse\"\x14\x82\xd3\xe4\x93\x02\x0e\x12\f/app/v1/asns\x12r\n" +
 	"\vGetByNumber\x12%.asn.service.v1.GetAsnByNumberRequest\x1a\x13.asn.service.v1.Asn\"'\x82\xd3\xe4\x93\x02!\x12\x1f/app/v1/asns/by-number/{number}\x12T\n" +
 	"\x03Get\x12\x1d.asn.service.v1.GetAsnRequest\x1a\x13.asn.service.v1.Asn\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/app/v1/asns/{id}\x12z\n" +
 	"\aReceive\x12!.asn.service.v1.ReceiveAsnRequest\x1a\".asn.service.v1.ReceiveAsnResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/app/v1/asns/{asn_id}/receive\x12z\n" +
-	"\aPutaway\x12!.asn.service.v1.PutawayAsnRequest\x1a\".asn.service.v1.PutawayAsnResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/app/v1/asns/{asn_id}/putawayB\xa6\x01\n" +
+	"\aPutaway\x12!.asn.service.v1.PutawayAsnRequest\x1a\".asn.service.v1.PutawayAsnResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/app/v1/asns/{asn_id}/putaway\x12m\n" +
+	"\bAnnounce\x12\".asn.service.v1.AnnounceAsnRequest\x1a\x16.google.protobuf.Empty\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/app/v1/asns/{id}/announce\x12g\n" +
+	"\x06Cancel\x12 .asn.service.v1.CancelAsnRequest\x1a\x16.google.protobuf.Empty\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/app/v1/asns/{id}/cancel\x12d\n" +
+	"\x05Close\x12\x1f.asn.service.v1.CloseAsnRequest\x1a\x16.google.protobuf.Empty\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/app/v1/asns/{id}/closeB\xa6\x01\n" +
 	"\x12com.app.service.v1B\tIAsnProtoP\x01Z+go-wind-wms/api/gen/go/app/service/v1;apppb\xa2\x02\x03ASX\xaa\x02\x0eApp.Service.V1\xca\x02\x0eApp\\Service\\V1\xe2\x02\x1aApp\\Service\\V1\\GPBMetadata\xea\x02\x10App::Service::V1b\x06proto3"
 
 var file_app_service_v1_i_asn_proto_goTypes = []any{
@@ -44,27 +47,37 @@ var file_app_service_v1_i_asn_proto_goTypes = []any{
 	(*v11.GetAsnRequest)(nil),         // 2: asn.service.v1.GetAsnRequest
 	(*v11.ReceiveAsnRequest)(nil),     // 3: asn.service.v1.ReceiveAsnRequest
 	(*v11.PutawayAsnRequest)(nil),     // 4: asn.service.v1.PutawayAsnRequest
-	(*v11.ListAsnResponse)(nil),       // 5: asn.service.v1.ListAsnResponse
-	(*v11.Asn)(nil),                   // 6: asn.service.v1.Asn
-	(*v11.ReceiveAsnResponse)(nil),    // 7: asn.service.v1.ReceiveAsnResponse
-	(*v11.PutawayAsnResponse)(nil),    // 8: asn.service.v1.PutawayAsnResponse
+	(*v11.AnnounceAsnRequest)(nil),    // 5: asn.service.v1.AnnounceAsnRequest
+	(*v11.CancelAsnRequest)(nil),      // 6: asn.service.v1.CancelAsnRequest
+	(*v11.CloseAsnRequest)(nil),       // 7: asn.service.v1.CloseAsnRequest
+	(*v11.ListAsnResponse)(nil),       // 8: asn.service.v1.ListAsnResponse
+	(*v11.Asn)(nil),                   // 9: asn.service.v1.Asn
+	(*v11.ReceiveAsnResponse)(nil),    // 10: asn.service.v1.ReceiveAsnResponse
+	(*v11.PutawayAsnResponse)(nil),    // 11: asn.service.v1.PutawayAsnResponse
+	(*emptypb.Empty)(nil),             // 12: google.protobuf.Empty
 }
 var file_app_service_v1_i_asn_proto_depIdxs = []int32{
-	0, // 0: app.service.v1.AsnService.List:input_type -> pagination.PagingRequest
-	1, // 1: app.service.v1.AsnService.GetByNumber:input_type -> asn.service.v1.GetAsnByNumberRequest
-	2, // 2: app.service.v1.AsnService.Get:input_type -> asn.service.v1.GetAsnRequest
-	3, // 3: app.service.v1.AsnService.Receive:input_type -> asn.service.v1.ReceiveAsnRequest
-	4, // 4: app.service.v1.AsnService.Putaway:input_type -> asn.service.v1.PutawayAsnRequest
-	5, // 5: app.service.v1.AsnService.List:output_type -> asn.service.v1.ListAsnResponse
-	6, // 6: app.service.v1.AsnService.GetByNumber:output_type -> asn.service.v1.Asn
-	6, // 7: app.service.v1.AsnService.Get:output_type -> asn.service.v1.Asn
-	7, // 8: app.service.v1.AsnService.Receive:output_type -> asn.service.v1.ReceiveAsnResponse
-	8, // 9: app.service.v1.AsnService.Putaway:output_type -> asn.service.v1.PutawayAsnResponse
-	5, // [5:10] is the sub-list for method output_type
-	0, // [0:5] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0,  // 0: app.service.v1.AsnService.List:input_type -> pagination.PagingRequest
+	1,  // 1: app.service.v1.AsnService.GetByNumber:input_type -> asn.service.v1.GetAsnByNumberRequest
+	2,  // 2: app.service.v1.AsnService.Get:input_type -> asn.service.v1.GetAsnRequest
+	3,  // 3: app.service.v1.AsnService.Receive:input_type -> asn.service.v1.ReceiveAsnRequest
+	4,  // 4: app.service.v1.AsnService.Putaway:input_type -> asn.service.v1.PutawayAsnRequest
+	5,  // 5: app.service.v1.AsnService.Announce:input_type -> asn.service.v1.AnnounceAsnRequest
+	6,  // 6: app.service.v1.AsnService.Cancel:input_type -> asn.service.v1.CancelAsnRequest
+	7,  // 7: app.service.v1.AsnService.Close:input_type -> asn.service.v1.CloseAsnRequest
+	8,  // 8: app.service.v1.AsnService.List:output_type -> asn.service.v1.ListAsnResponse
+	9,  // 9: app.service.v1.AsnService.GetByNumber:output_type -> asn.service.v1.Asn
+	9,  // 10: app.service.v1.AsnService.Get:output_type -> asn.service.v1.Asn
+	10, // 11: app.service.v1.AsnService.Receive:output_type -> asn.service.v1.ReceiveAsnResponse
+	11, // 12: app.service.v1.AsnService.Putaway:output_type -> asn.service.v1.PutawayAsnResponse
+	12, // 13: app.service.v1.AsnService.Announce:output_type -> google.protobuf.Empty
+	12, // 14: app.service.v1.AsnService.Cancel:output_type -> google.protobuf.Empty
+	12, // 15: app.service.v1.AsnService.Close:output_type -> google.protobuf.Empty
+	8,  // [8:16] is the sub-list for method output_type
+	0,  // [0:8] is the sub-list for method input_type
+	0,  // [0:0] is the sub-list for extension type_name
+	0,  // [0:0] is the sub-list for extension extendee
+	0,  // [0:0] is the sub-list for field type_name
 }
 
 func init() { file_app_service_v1_i_asn_proto_init() }

@@ -53,6 +53,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	cleanups = append(cleanups, cleanupRedis)
 
 	captcha := data.NewCaptcha(redisClient)
+	loginRateLimiter := data.NewLoginRateLimiter(ctx, redisClient)
 	minIOClient := data.NewMinIoClient(ctx)
 
 	// ═══════════════════════ 二、服务客户端(internal/data) ═══════════════════════
@@ -99,7 +100,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 
 	// ═══════════════════════ 三、服务层(internal/service) ═══════════════════════
 
-	userService := service.NewUserService(ctx, userServiceClient, tenantServiceClient, orgUnitServiceClient, positionServiceClient, roleServiceClient, userCredentialServiceClient)
+	userService := service.NewUserService(ctx, userServiceClient, tenantServiceClient, orgUnitServiceClient, positionServiceClient, roleServiceClient, userCredentialServiceClient, authenticationServiceClient)
 	userProfileService := service.NewUserProfileService(ctx, userServiceClient, tenantServiceClient, orgUnitServiceClient, positionServiceClient, roleServiceClient, userCredentialServiceClient)
 	roleService := service.NewRoleService(ctx, roleServiceClient, tenantServiceClient)
 	tenantService := service.NewTenantService(ctx, userServiceClient, userCredentialServiceClient, tenantServiceClient, roleServiceClient, captcha)
@@ -123,7 +124,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	productService := service.NewProductService(ctx, productServiceClient)
 	billingService := service.NewBillingService(ctx, billingServiceClient)
 	planAdminService := service.NewPlanAdminService(ctx, planAdminServiceClient)
-	authenticationService := service.NewAuthenticationService(ctx, authenticationServiceClient, captcha)
+	authenticationService := service.NewAuthenticationService(ctx, authenticationServiceClient, captcha, loginRateLimiter)
 	loginPolicyService := service.NewLoginPolicyService(ctx, loginPolicyServiceClient)
 	dictTypeService := service.NewDictTypeService(ctx, dictTypeServiceClient)
 	dictEntryService := service.NewDictEntryService(ctx, dictEntryServiceClient)

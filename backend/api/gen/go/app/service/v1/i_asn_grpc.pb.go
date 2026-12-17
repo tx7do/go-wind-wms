@@ -13,6 +13,7 @@ import (
 	grpc "google.golang.org/grpc"
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
 
 // This is a compile-time assertion to ensure that this generated file
@@ -26,6 +27,9 @@ const (
 	AsnService_Get_FullMethodName         = "/app.service.v1.AsnService/Get"
 	AsnService_Receive_FullMethodName     = "/app.service.v1.AsnService/Receive"
 	AsnService_Putaway_FullMethodName     = "/app.service.v1.AsnService/Putaway"
+	AsnService_Announce_FullMethodName    = "/app.service.v1.AsnService/Announce"
+	AsnService_Cancel_FullMethodName      = "/app.service.v1.AsnService/Cancel"
+	AsnService_Close_FullMethodName       = "/app.service.v1.AsnService/Close"
 )
 
 // AsnServiceClient is the client API for AsnService service.
@@ -44,6 +48,12 @@ type AsnServiceClient interface {
 	Receive(ctx context.Context, in *v11.ReceiveAsnRequest, opts ...grpc.CallOption) (*v11.ReceiveAsnResponse, error)
 	// 上架（质检通过数量 → 目标库位）
 	Putaway(ctx context.Context, in *v11.PutawayAsnRequest, opts ...grpc.CallOption) (*v11.PutawayAsnResponse, error)
+	// 宣告到货（DRAFT → ANNOUNCED，之后明细不可再改，可开始收货）
+	Announce(ctx context.Context, in *v11.AnnounceAsnRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// 取消到货通知单（ANNOUNCED/RECEIVING → CANCELLED）
+	Cancel(ctx context.Context, in *v11.CancelAsnRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// 完结到货通知单（→ COMPLETED 终态，允许短收完结）
+	Close(ctx context.Context, in *v11.CloseAsnRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
 
 type asnServiceClient struct {
@@ -104,6 +114,36 @@ func (c *asnServiceClient) Putaway(ctx context.Context, in *v11.PutawayAsnReques
 	return out, nil
 }
 
+func (c *asnServiceClient) Announce(ctx context.Context, in *v11.AnnounceAsnRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, AsnService_Announce_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *asnServiceClient) Cancel(ctx context.Context, in *v11.CancelAsnRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, AsnService_Cancel_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *asnServiceClient) Close(ctx context.Context, in *v11.CloseAsnRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, AsnService_Close_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AsnServiceServer is the server API for AsnService service.
 // All implementations must embed UnimplementedAsnServiceServer
 // for forward compatibility.
@@ -120,6 +160,12 @@ type AsnServiceServer interface {
 	Receive(context.Context, *v11.ReceiveAsnRequest) (*v11.ReceiveAsnResponse, error)
 	// 上架（质检通过数量 → 目标库位）
 	Putaway(context.Context, *v11.PutawayAsnRequest) (*v11.PutawayAsnResponse, error)
+	// 宣告到货（DRAFT → ANNOUNCED，之后明细不可再改，可开始收货）
+	Announce(context.Context, *v11.AnnounceAsnRequest) (*emptypb.Empty, error)
+	// 取消到货通知单（ANNOUNCED/RECEIVING → CANCELLED）
+	Cancel(context.Context, *v11.CancelAsnRequest) (*emptypb.Empty, error)
+	// 完结到货通知单（→ COMPLETED 终态，允许短收完结）
+	Close(context.Context, *v11.CloseAsnRequest) (*emptypb.Empty, error)
 	mustEmbedUnimplementedAsnServiceServer()
 }
 
@@ -144,6 +190,15 @@ func (UnimplementedAsnServiceServer) Receive(context.Context, *v11.ReceiveAsnReq
 }
 func (UnimplementedAsnServiceServer) Putaway(context.Context, *v11.PutawayAsnRequest) (*v11.PutawayAsnResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Putaway not implemented")
+}
+func (UnimplementedAsnServiceServer) Announce(context.Context, *v11.AnnounceAsnRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method Announce not implemented")
+}
+func (UnimplementedAsnServiceServer) Cancel(context.Context, *v11.CancelAsnRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method Cancel not implemented")
+}
+func (UnimplementedAsnServiceServer) Close(context.Context, *v11.CloseAsnRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method Close not implemented")
 }
 func (UnimplementedAsnServiceServer) mustEmbedUnimplementedAsnServiceServer() {}
 func (UnimplementedAsnServiceServer) testEmbeddedByValue()                    {}
@@ -256,6 +311,60 @@ func _AsnService_Putaway_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AsnService_Announce_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v11.AnnounceAsnRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AsnServiceServer).Announce(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AsnService_Announce_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AsnServiceServer).Announce(ctx, req.(*v11.AnnounceAsnRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AsnService_Cancel_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v11.CancelAsnRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AsnServiceServer).Cancel(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AsnService_Cancel_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AsnServiceServer).Cancel(ctx, req.(*v11.CancelAsnRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AsnService_Close_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v11.CloseAsnRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AsnServiceServer).Close(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AsnService_Close_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AsnServiceServer).Close(ctx, req.(*v11.CloseAsnRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // AsnService_ServiceDesc is the grpc.ServiceDesc for AsnService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -282,6 +391,18 @@ var AsnService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Putaway",
 			Handler:    _AsnService_Putaway_Handler,
+		},
+		{
+			MethodName: "Announce",
+			Handler:    _AsnService_Announce_Handler,
+		},
+		{
+			MethodName: "Cancel",
+			Handler:    _AsnService_Cancel_Handler,
+		},
+		{
+			MethodName: "Close",
+			Handler:    _AsnService_Close_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

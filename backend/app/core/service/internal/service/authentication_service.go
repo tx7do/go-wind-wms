@@ -156,6 +156,11 @@ func (s *AuthenticationService) authorizeAndEnrichUserTokenPayloadUserTenantRela
 	}
 	tokenPayload.Roles = roleCodes
 
+	// 管理员旗标：由权限码直接置位（权限码来自 DB，客户端不可伪造）。
+	// 下游服务（admin 转发层的服务内闸门）据此判断管理动作，避免各自再查一遍库。
+	tokenPayload.IsPlatformAdmin = trans.Ptr(containsPermission(permissionCodes, constants.SystemPlatformAdminPermissionCode))
+	tokenPayload.IsTenantAdmin = trans.Ptr(containsPermission(permissionCodes, constants.SystemTenantManagerPermissionCode))
+
 	return nil
 }
 
@@ -323,6 +328,13 @@ func (s *AuthenticationService) doGrantTypeRefreshToken(ctx context.Context, req
 	if err != nil {
 		return nil, authenticationV1.ErrorServiceUnavailable("generate token failed")
 	}
+
+	// 记录代际：新 jti 由请求携带的旧 jti 轮换而来。轮换不再删旧 AT，
+	// 踢下线需沿此链回溯才能把整条世系的在用 AT 一并清掉。
+	_ = s.authenticator.AddTokenLineage(
+		ctx, req.GetClientType(), tokenPayload.GetUserId(),
+		tokenPayload.GetJti(), req.GetJti(),
+	)
 
 	return &authenticationV1.LoginResponse{
 		TokenType:        authenticationV1.TokenType_bearer,

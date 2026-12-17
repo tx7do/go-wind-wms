@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/go-kratos/kratos/v2/log"
+	"google.golang.org/protobuf/types/known/emptypb"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
@@ -59,4 +60,25 @@ func (s *AsnService) Putaway(ctx context.Context, req *asnV1.PutawayAsnRequest) 
 		return nil, appV1.ErrorBadRequest("invalid parameter")
 	}
 	return s.asnServiceClient.Putaway(ctx, req)
+}
+
+func (s *AsnService) Announce(ctx context.Context, req *asnV1.AnnounceAsnRequest) (*emptypb.Empty, error) {
+	if req == nil || req.GetId() == 0 {
+		return nil, appV1.ErrorBadRequest("invalid parameter")
+	}
+	return s.asnServiceClient.Announce(ctx, req)
+}
+
+func (s *AsnService) Cancel(ctx context.Context, req *asnV1.CancelAsnRequest) (*emptypb.Empty, error) {
+	if req == nil || req.GetId() == 0 {
+		return nil, appV1.ErrorBadRequest("invalid parameter")
+	}
+	return s.asnServiceClient.Cancel(ctx, req)
+}
+
+func (s *AsnService) Close(ctx context.Context, req *asnV1.CloseAsnRequest) (*emptypb.Empty, error) {
+	if req == nil || req.GetId() == 0 {
+		return nil, appV1.ErrorBadRequest("invalid parameter")
+	}
+	return s.asnServiceClient.Close(ctx, req)
 }

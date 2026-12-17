@@ -18,6 +18,8 @@ import (
 
 	"github.com/go-kratos/kratos/v2/errors"
 	"github.com/go-kratos/kratos/v2/log"
+
+	"go-wind-wms/pkg/netutil"
 	"github.com/go-kratos/kratos/v2/transport/http"
 	"github.com/tx7do/go-utils/geoip"
 	"github.com/tx7do/go-utils/id"
@@ -59,42 +61,23 @@ func extractAuthToken(htr *http.Transport) *authenticationV1.UserTokenPayload {
 	return ut
 }
 
-// getClientRealIP 获取客户端真实IP
+// getClientRealIP 获取客户端真实 IP（可信代理链语义）。
+//
+// 直接取 XFF 最左值在直连部署下可被客户端伪造，污染审计。这里委托
+// netutil：仅当来源是可信代理（GOWIND_TRUSTED_PROXIES）时才沿 XFF 右向左
+// 取第一个非可信条目，未配置可信代理时一律 RemoteAddr。
+// X-Real-IP 作为 RemoteAddr 不可用时的兜底。
 func getClientRealIP(request *http.Request) string {
 	if request == nil {
 		return ""
 	}
 
-	// 先检查 X-Forwarded-For 头
-	// 由于它可以记录整个代理链中的IP地址，因此适用于多级代理的情况。
-	// 当请求经过多个代理服務器时，X-Forwarded-For字段可以完整地记录原始请求的客户端IP地址和所有代理服務器的IP地址。
-	// 需要注意：
-	// 最外层Nginx配置为：proxy_set_header X-Forwarded-For $remote_addr; 如此做可以覆写掉ip。以防止ip伪造。
-	// 里层Nginx配置为：proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-	xff := request.Header.Get(HeaderKeyXForwardedFor)
-	if xff != "" {
-		// X-Forwarded-For字段的值是一个逗号分隔的IP地址列表，
-		// 一般来说，第一个IP地址是原始请求的客户端IP地址（当然，它可以被伪造）。
-		ips := strings.Split(xff, ",")
-
-		for _, ip := range ips {
-			// 去除空格
-			ip = strings.TrimSpace(ip)
-			// 检查是否是合法的IP地址
-			if net.ParseIP(ip) != nil {
-				return ip
-			}
-		}
+	if ip := netutil.ClientRealIPFromRequest(request); ip != "" {
+		return ip
 	}
 
-	// 接着检查反向代理的 X-Real-IP 头
-	// 通常只在反向代理服務器中使用，并且只记录原始请求的客户端IP地址。
-	// 它不适用于多级代理的情况，因为每经过一个代理服務器，X-Real-IP字段的值都会被覆盖为最新的客户端IP地址。
-	xri := request.Header.Get(HeaderKeyXRealIP)
-	if xri != "" {
-		if net.ParseIP(xri) != nil {
-			return xri
-		}
+	if xri := request.Header.Get(HeaderKeyXRealIP); net.ParseIP(xri) != nil {
+		return xri
 	}
 
 	return getIPFromRemoteAddr(request.RemoteAddr)

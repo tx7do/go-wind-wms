@@ -34,6 +34,7 @@ type UserService struct {
 
 	userCredentialServiceClient authenticationV1.UserCredentialServiceClient
 	roleServiceClient           permissionV1.RoleServiceClient
+	authenticationServiceClient authenticationV1.AuthenticationServiceClient
 }
 
 func NewUserService(
@@ -44,6 +45,7 @@ func NewUserService(
 	positionServiceClient identityV1.PositionServiceClient,
 	roleServiceClient permissionV1.RoleServiceClient,
 	userCredentialServiceClient authenticationV1.UserCredentialServiceClient,
+	authenticationServiceClient authenticationV1.AuthenticationServiceClient,
 ) *UserService {
 	svc := &UserService{
 		log:                         ctx.NewLoggerHelper("user/service/admin-service"),
@@ -53,6 +55,7 @@ func NewUserService(
 		positionServiceClient:       positionServiceClient,
 		roleServiceClient:           roleServiceClient,
 		userCredentialServiceClient: userCredentialServiceClient,
+		authenticationServiceClient: authenticationServiceClient,
 	}
 	svc.init()
 	return svc
@@ -85,6 +88,11 @@ func (s *UserService) Create(ctx context.Context, req *identityV1.CreateUserRequ
 
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
+		return nil, err
+	}
+
+	// 建号即授权（Create 必带角色）：不加闸则普通用户可建号自授管理员角色。
+	if err = requireAdminOperator(ctx, s.log, "user create"); err != nil {
 		return nil, err
 	}
 
@@ -160,6 +168,11 @@ func (s *UserService) Update(ctx context.Context, req *identityV1.UpdateUserRequ
 
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
+		return nil, err
+	}
+
+	// 改用户可改其角色与状态，属管理动作（同 Create）。
+	if err = requireAdminOperator(ctx, s.log, "user update"); err != nil {
 		return nil, err
 	}
 
@@ -272,7 +285,18 @@ func (s *UserService) Update(ctx context.Context, req *identityV1.UpdateUserRequ
 		}
 	}
 
-	return s.userServiceClient.Update(ctx, req)
+	if _, err = s.userServiceClient.Update(ctx, req); err != nil {
+		return nil, err
+	}
+
+	// 处置类状态变更即时吊销存量会话：状态检查只发生在登录/刷新，冻结/禁用后
+	// 其未过期的 access token 否则仍全功能可用。仅在请求显式携带非 NORMAL 状态时
+	// 触发（部分更新的 nil 不等于「改为未指定状态」）。
+	if req.Data.Status != nil && req.Data.GetStatus() != identityV1.User_NORMAL {
+		s.revokeAllUserSessions(ctx, req.GetId())
+	}
+
+	return &emptypb.Empty{}, nil
 }
 
 func (s *UserService) Delete(ctx context.Context, req *identityV1.DeleteUserRequest) (*emptypb.Empty, error) {
@@ -282,6 +306,10 @@ func (s *UserService) Delete(ctx context.Context, req *identityV1.DeleteUserRequ
 
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
+		return nil, err
+	}
+
+	if err = requireAdminOperator(ctx, s.log, "user delete"); err != nil {
 		return nil, err
 	}
 
@@ -345,7 +373,34 @@ func (s *UserService) Delete(ctx context.Context, req *identityV1.DeleteUserRequ
 		return nil, err
 	}
 
-	return s.userServiceClient.Delete(ctx, req)
+	if _, err = s.userServiceClient.Delete(ctx, req); err != nil {
+		return nil, err
+	}
+
+	// 删除成功即吊销该用户全部存量会话：状态/存在性检查只发生在登录与刷新，
+	// 被删用户未过期的 access token 否则仍可用至多一个 AT TTL。
+	s.revokeAllUserSessions(ctx, deleteUser.GetId())
+
+	return &emptypb.Empty{}, nil
+}
+
+// revokeAllUserSessions 吊销指定用户在全部客户端类型下的令牌（幂等，失败仅告警）。
+// 用于用户被冻结/删除后的即时下线。
+func (s *UserService) revokeAllUserSessions(ctx context.Context, userId int64) {
+	if userId == 0 {
+		return
+	}
+	for _, ct := range []authenticationV1.ClientType{
+		authenticationV1.ClientType_admin,
+		authenticationV1.ClientType_app,
+	} {
+		if _, lerr := s.authenticationServiceClient.Logout(ctx, &authenticationV1.LogoutRequest{
+			ClientType: ct,
+			UserId:     userId,
+		}); lerr != nil {
+			s.log.Errorf("revoke [%s] tokens of user [%d] failed: %v", ct.String(), userId, lerr)
+		}
+	}
 }
 
 func (s *UserService) UserExists(ctx context.Context, req *identityV1.UserExistsRequest) (*identityV1.UserExistsResponse, error) {
@@ -357,6 +412,12 @@ func (s *UserService) EditUserPassword(ctx context.Context, req *identityV1.Edit
 	// 获取操作者信息，强制校验租户归属，避免跨租户重置他人密码（账号接管）
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
+		return nil, err
+	}
+
+	// 改他人密码是管理员动作（改自己的走个人中心 ChangePassword）。此前无闸门，
+	// 任意租户普通用户可重置本租户管理员密码完成租户接管。
+	if err = requireAdminOperator(ctx, s.log, "edit user password"); err != nil {
 		return nil, err
 	}
 

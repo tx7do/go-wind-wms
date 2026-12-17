@@ -250,6 +250,20 @@ func (a *Authenticator) CreateUserToken(
 	return
 }
 
+// AddTokenLineage 记录令牌代际：newJti 由 prevJti 轮换而来。
+func (a *Authenticator) AddTokenLineage(
+	ctx context.Context,
+	clientType authenticationV1.ClientType,
+	userId int64,
+	newJti string,
+	prevJti string,
+) error {
+	if a.userTokenCache == nil {
+		return authenticationV1.ErrorServiceUnavailable("token cache unavailable")
+	}
+	return a.userTokenCache.AddTokenLineage(ctx, clientType, userId, newJti, prevJti, a.GetAccessTokenExpires(clientType))
+}
+
 // RevokeUserToken 撤销用户令牌
 func (a *Authenticator) RevokeUserToken(ctx context.Context, clientType authenticationV1.ClientType, userId int64) error {
 	if a.userTokenCache == nil {
@@ -287,8 +301,8 @@ func (a *Authenticator) RevokeTokenByJti(ctx context.Context, clientType *authen
 	return a.userTokenCache.RevokeTokenByJti(ctx, authenticationV1.ClientType_app, userId, jti)
 }
 
-// VerifyRefreshToken 验证刷新令牌，并原子地吊销旧令牌对。
-// 使用 Lua 脚本保证「验证 RT → 删除 RT → 删除 AT」的原子性，避免 TOCTOU 竞态。
+// VerifyRefreshToken 验证刷新令牌，并原子地轮换旧令牌对。
+// 使用 Lua 脚本保证「验证 RT → 删除 RT → 旧 RT 入宽限集合」的原子性，避免 TOCTOU 竞态。
 func (a *Authenticator) VerifyRefreshToken(
 	ctx context.Context,
 	clientType authenticationV1.ClientType,
@@ -317,6 +331,12 @@ func (a *Authenticator) VerifyRefreshToken(
 		return authenticationV1.ErrorServiceUnavailable("verify refresh token failed")
 	}
 	if !valid {
+		// 宽限窗口内：该 RT 刚被并发请求轮换掉（多端/多设备共用账号时常见）。
+		// 持有上一枚 RT 的一方可以继续兑换新会话，而不是被判死强制登出。
+		if a.userTokenCache.IsGraceRefreshToken(ctx, clientType, userId, refreshToken) {
+			a.log.Debugf("refresh token in grace window for user [%d]", userId)
+			return nil
+		}
 		a.log.Errorf("invalid refresh token for user [%d]", userId)
 		return authenticationV1.ErrorIncorrectRefreshToken("invalid refresh token")
 	}

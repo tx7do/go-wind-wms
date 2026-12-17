@@ -30,18 +30,38 @@ const (
 	// BlacklistKeyFormat 访问令牌黑名单键格式 bl:{jti}
 	BlacklistKeyFormat = ProjectPrefix + "bl:%s"
 
+	// RefreshTokenGraceKeyFormat 刷新令牌宽限集合键格式 rtg:{ct}:{uid}。
+	// 集合成员为刚被轮换掉的 RT 原值，TTL 为宽限窗口；并发刷新对撞时
+	// 持有上一枚 RT 的一方凭成员资格兑换新会话，而不是被判死强制登出。
+	RefreshTokenGraceKeyFormat = ProjectPrefix + "rtg:%d:%d"
+
+	// RefreshTokenGraceWindow RT 宽限窗口。仅需覆盖并发刷新对撞的毫秒级
+	// 时间窗与后台定时器节流的抖动，取 60s 足够且限制被盗 RT 的可用期。
+	RefreshTokenGraceWindow = 60 * time.Second
+
+	// TokenLineageKeyFormat 令牌代际链键格式 lin:{ct}:{uid}:{jti}，值=上一代 jti。
+	// 轮换不再删除旧 AT（多端/多标签页轮换会互杀在用令牌），踢下线沿此链
+	// 回溯删除整条会话世系的 AT，保住「踢即全灭」的语义。
+	TokenLineageKeyFormat = ProjectPrefix + "lin:%d:%d:%s"
+
+	// tokenLineageMaxDepth 踢下线回溯代际链的深度上限（防御异常环）
+	tokenLineageMaxDepth = 64
+
 	// scanCount 每次 SCAN 返回的键数量提示（仅是建议值，非强制）
 	scanCount = 100
 )
 
-// verifyAndRevokeRefreshTokenScript 原子验证并吊销刷新令牌的 Lua 脚本。
-// 在单次 Redis 调用中完成「验证 RT → 删除 RT → 删除 AT」，避免 TOCTOU 竞态。
-// 注意：迁移到 String key 后，rtKey/atKey 均为含 jti 的完整 key，使用 GET/DEL 操作。
+// verifyAndRevokeRefreshTokenScript 原子验证并轮换刷新令牌的 Lua 脚本。
+// 在单次 Redis 调用中完成「验证 RT → 删除 RT → 旧 RT 入宽限集合」，避免 TOCTOU 竞态。
+// KEYS: [rtKey, graceKey]，ARGV: [refreshToken, graceTTLSeconds]。
+// 旧 AT（atKey）不再随轮换删除：轮换即删会把刚发给其他端的在用 AT 作废，
+// 并发/多端场景下引发互杀 401；旧 AT 改为自然存活至自身 TTL。
 // 返回值: 1=验证成功, 0=令牌不存在或值不匹配
 var verifyAndRevokeRefreshTokenScript = redis.NewScript(`
 	local rtKey = KEYS[1]
-	local atKey = KEYS[2]
+	local graceKey = KEYS[2]
 	local refreshToken = ARGV[1]
+	local graceTTL = tonumber(ARGV[2])
 
 	local stored = redis.call('GET', rtKey)
 	if not stored or stored ~= refreshToken then
@@ -49,7 +69,8 @@ var verifyAndRevokeRefreshTokenScript = redis.NewScript(`
 	end
 
 	redis.call('DEL', rtKey)
-	redis.call('DEL', atKey)
+	redis.call('SADD', graceKey, refreshToken)
+	redis.call('EXPIRE', graceKey, graceTTL)
 	return 1
 `)
 
@@ -150,14 +171,69 @@ func (r *UserTokenCache) RevokeToken(ctx context.Context, clientType authenticat
 	return err
 }
 
+// IsGraceRefreshToken 刷新令牌是否处于宽限窗口内（刚被他人并发轮换掉的 RT）。
+// 命中者可兑换一个独立新会话而不是被判死强制登出。
+func (r *UserTokenCache) IsGraceRefreshToken(
+	ctx context.Context,
+	clientType authenticationV1.ClientType,
+	userId int64,
+	refreshToken string,
+) bool {
+	graceKey := r.makeRefreshTokenGraceKey(clientType, userId)
+	isMember, err := r.rdb.SIsMember(ctx, graceKey, refreshToken).Result()
+	if err != nil {
+		r.log.Errorf("check refresh token grace failed for user [%d]: %v", userId, err)
+		return false
+	}
+	return isMember
+}
+
+// AddTokenLineage 记录令牌代际：newJti 由 prevJti 轮换而来。TTL 与 AT 生命周期
+// 对齐——链节点只需在「持有该代 AT 期间」可被踢下线追到。
+func (r *UserTokenCache) AddTokenLineage(
+	ctx context.Context,
+	clientType authenticationV1.ClientType,
+	userId int64,
+	newJti string,
+	prevJti string,
+	ttl time.Duration,
+) error {
+	if newJti == "" || prevJti == "" || prevJti == newJti {
+		return nil
+	}
+	return r.set(ctx, r.makeTokenLineageKey(clientType, userId, newJti), prevJti, ttl)
+}
+
+// RevokeTokenByJti 吊销指定会话（含其整条代际世系的 AT）。
+// 轮换不再删除旧 AT 后，仅删当前 jti 会漏掉同世系更早各代仍在 TTL 内的 AT；
+// 沿 lin: 链回溯逐代删除，恢复「踢即全灭」语义。环/断链由深度上限兜底。
 func (r *UserTokenCache) RevokeTokenByJti(ctx context.Context, clientType authenticationV1.ClientType, userId int64, jti string) error {
 	var err error
 	if err = r.RevokeAccessToken(ctx, clientType, userId, jti); err != nil {
 		r.log.Errorf("remove user access token failed: [%v]", err)
 	}
 
+	// 回溯代际链，删除祖先各代残留的 AT 与链节点
+	prev := jti
+	for i := 0; i < tokenLineageMaxDepth; i++ {
+		parent, gerr := r.rdb.GetDel(ctx, r.makeTokenLineageKey(clientType, userId, prev)).Result()
+		if gerr != nil || parent == "" {
+			break
+		}
+		if rerr := r.RevokeAccessToken(ctx, clientType, userId, parent); rerr != nil {
+			r.log.Errorf("remove lineage access token failed: [%v]", rerr)
+		}
+		prev = parent
+	}
+
 	if err = r.RevokeRefreshToken(ctx, clientType, userId, jti); err != nil {
 		r.log.Errorf("remove user refresh token failed: [%v]", err)
+	}
+
+	// 宽限集合一并清除。集合按 (ct,uid) 组织、成员是 RT 原值，无法按 jti 精确
+	// 摘除单条——整集合删除的附带代价是同用户其他并发轮换中的会话失去宽限。
+	if gerr := r.del(ctx, r.makeRefreshTokenGraceKey(clientType, userId)); gerr != nil {
+		r.log.Errorf("remove refresh token grace set failed: [%v]", gerr)
 	}
 
 	return err
@@ -289,14 +365,19 @@ func (r *UserTokenCache) RevokeUserAllAccessToken(
 	return r.delByPattern(ctx, pattern)
 }
 
-// RevokeUserAllRefreshToken 删除刷新令牌
+// RevokeUserAllRefreshToken 删除刷新令牌。
+// 宽限集合 rtg:{ct}:{uid} 一并清除——只删 rt: 键的话，刚轮换进宽限窗（60s）的
+// 旧 RT 在吊销/改密/强踢后仍可经 IsGraceRefreshToken 兑换全新会话。
 func (r *UserTokenCache) RevokeUserAllRefreshToken(
 	ctx context.Context,
 	clientType authenticationV1.ClientType,
 	userId int64,
 ) error {
 	pattern := r.makeRefreshTokenKey(clientType, userId) + ":*"
-	return r.delByPattern(ctx, pattern)
+	if err := r.delByPattern(ctx, pattern); err != nil {
+		return err
+	}
+	return r.del(ctx, r.makeRefreshTokenGraceKey(clientType, userId))
 }
 
 // VerifyAndRevokeTokenPair 原子验证并吊销刷新令牌及其关联的访问令牌。
@@ -310,9 +391,12 @@ func (r *UserTokenCache) VerifyAndRevokeTokenPair(
 	refreshToken string,
 ) (bool, error) {
 	rtKey := r.makeRefreshTokenFieldKey(clientType, userId, jti)
-	atKey := r.makeAccessTokenFieldKey(clientType, userId, jti)
+	graceKey := r.makeRefreshTokenGraceKey(clientType, userId)
 
-	result, err := verifyAndRevokeRefreshTokenScript.Run(ctx, r.rdb, []string{rtKey, atKey}, refreshToken).Int64()
+	result, err := verifyAndRevokeRefreshTokenScript.Run(
+		ctx, r.rdb, []string{rtKey, graceKey},
+		refreshToken, int(RefreshTokenGraceWindow.Seconds()),
+	).Int64()
 	if err != nil {
 		r.log.Errorf("verifyAndRevokeTokenPair failed for user [%d] jti [%s]: %v", userId, jti, err)
 		return false, err
@@ -343,6 +427,14 @@ func (r *UserTokenCache) makeRefreshTokenKey(clientType authenticationV1.ClientT
 // makeRefreshTokenFieldKey 生成刷新令牌键（含 jti）rt:{ct}:{uid}:{jti}
 func (r *UserTokenCache) makeRefreshTokenFieldKey(clientType authenticationV1.ClientType, userId int64, jti string) string {
 	return fmt.Sprintf(RefreshTokenFieldKeyFormat, clientType.Number(), userId, jti)
+}
+
+func (r *UserTokenCache) makeTokenLineageKey(clientType authenticationV1.ClientType, userId int64, jti string) string {
+	return fmt.Sprintf(TokenLineageKeyFormat, clientType.Number(), userId, jti)
+}
+
+func (r *UserTokenCache) makeRefreshTokenGraceKey(clientType authenticationV1.ClientType, userId int64) string {
+	return fmt.Sprintf(RefreshTokenGraceKeyFormat, clientType.Number(), userId)
 }
 
 // makeBlacklistKey 生成黑名单键

@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"time"
 
 	"github.com/go-kratos/kratos/v2/log"
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
@@ -9,6 +10,7 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	appV1 "go-wind-wms/api/gen/go/app/service/v1"
+	"github.com/tx7do/go-utils/trans"
 	inventoryV1 "go-wind-wms/api/gen/go/inventory/service/v1"
 )
 
@@ -62,3 +64,46 @@ func (s *StockPickingService) Cancel(ctx context.Context, req *inventoryV1.Cance
 	return s.stockPickingServiceClient.Cancel(ctx, req)
 }
 
+
+// CreateOutgoing 新建出库单并回传完整单据。
+//
+// 底层 Create 只返回 Empty 拿不到新单；拣货单号由仓库层按毫秒时间戳生成
+// （PK<ms>），故创建后按单号精确回查。
+func (s *StockPickingService) CreateOutgoing(ctx context.Context, req *inventoryV1.CreateStockPickingRequest) (*inventoryV1.StockPicking, error) {
+	if req == nil || req.Data == nil {
+		return nil, appV1.ErrorBadRequest("invalid parameter")
+	}
+	req.Data.PickingType = inventoryV1.StockPicking_OUTGOING.Enum()
+
+	// 以创建瞬间为界：单号 PK<ms> 必然 >= 此刻（允许 1s 时钟回拨余量）。
+	from := time.Now().UnixMilli() - 1000
+
+	if _, err := s.stockPickingServiceClient.Create(ctx, req); err != nil {
+		return nil, err
+	}
+
+	resp, err := s.stockPickingServiceClient.List(ctx, &paginationV1.PagingRequest{PageSize: trans.Ptr(uint32(20))})
+	if err != nil {
+		return nil, err
+	}
+	var latest *inventoryV1.StockPicking
+	for _, p := range resp.GetItems() {
+		if p.GetPickingType() != inventoryV1.StockPicking_OUTGOING {
+			continue
+		}
+		if p.GetPartnerCode() != req.Data.GetPartnerCode() {
+			continue
+		}
+		if p.GetCreatedAt() != nil && p.GetCreatedAt().AsTime().UnixMilli() < from {
+			continue
+		}
+		if latest == nil || p.GetId() > latest.GetId() {
+			latest = p
+		}
+	}
+	if latest == nil {
+		return nil, appV1.ErrorInternalServerError("created picking not found")
+	}
+	return s.stockPickingServiceClient.GetStockPickingByNumber(ctx,
+		&inventoryV1.GetStockPickingByNumberRequest{Number: latest.GetPickingNumber()})
+}

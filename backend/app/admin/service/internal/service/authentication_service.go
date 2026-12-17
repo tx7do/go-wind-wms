@@ -13,6 +13,7 @@ import (
 	adminV1 "go-wind-wms/api/gen/go/admin/service/v1"
 	authenticationV1 "go-wind-wms/api/gen/go/authentication/service/v1"
 
+	"go-wind-wms/app/admin/service/internal/data"
 	"go-wind-wms/pkg/middleware/auth"
 	"go-wind-wms/pkg/netutil"
 )
@@ -35,17 +36,21 @@ type AuthenticationService struct {
 	authenticationServiceClient authenticationV1.AuthenticationServiceClient
 
 	captchaClient *captcha.Captcha
+
+	rateLimiter *data.LoginRateLimiter
 }
 
 func NewAuthenticationService(
 	ctx *bootstrap.Context,
 	authenticationServiceClient authenticationV1.AuthenticationServiceClient,
 	captchaClient *captcha.Captcha,
+	rateLimiter *data.LoginRateLimiter,
 ) *AuthenticationService {
 	return &AuthenticationService{
 		log:                         log.NewHelper(log.With(ctx.GetLogger(), "module", "user/service/admin-service")),
 		authenticationServiceClient: authenticationServiceClient,
 		captchaClient:               captchaClient,
+		rateLimiter:                 rateLimiter,
 	}
 }
 
@@ -131,6 +136,30 @@ func (s *AuthenticationService) Login(ctx context.Context, req *authenticationV1
 		if !s.verifyLoginCaptcha(ctx) {
 			return nil, authenticationV1.ErrorBadRequest("invalid or missing captcha")
 		}
+
+		// ===== 失败锁定预检：命中锁定直接拒绝，不再向下游发起认证 =====
+		ip := netutil.ClientIPFromContext(ctx)
+		username := strings.TrimSpace(req.GetUsername())
+		if s.rateLimiter != nil {
+			if locked, _ := s.rateLimiter.IsLocked(ctx, ip, username); locked {
+				return nil, authenticationV1.ErrorTooManyRequests("too many failed login attempts")
+			}
+		}
+
+		resp, err := s.authenticationServiceClient.Login(ctx, req)
+		if s.rateLimiter != nil {
+			if err != nil {
+				// 认证失败计入失败次数，达到阈值即锁定
+				if locked, attempts, retryAfter, _ := s.rateLimiter.CheckAndIncr(ctx, ip, username); locked {
+					s.log.Warnf("login locked after %d failures (ip=%s, username=%s)", attempts, ip, username)
+					_ = retryAfter
+				}
+			} else {
+				// 成功登录清零，避免历史失败累积
+				s.rateLimiter.Reset(ctx, ip, username)
+			}
+		}
+		return resp, err
 	}
 
 	return s.authenticationServiceClient.Login(ctx, req)

@@ -71,6 +71,11 @@ func (s *RoleService) Create(ctx context.Context, req *permissionV1.CreateRoleRe
 		return nil, err
 	}
 
+	// 角色是权限的载体：不加闸的话，普通用户可创建携带全量权限的根角色再自授。
+	if err = requireAdminOperator(ctx, s.log, "role create"); err != nil {
+		return nil, err
+	}
+
 	req.Data.CreatedBy = trans.Ptr(operator.GetUserId())
 
 	if operator.GetTenantId() > 0 && req.Data.GetType() != permissionV1.Role_TENANT {
@@ -89,6 +94,11 @@ func (s *RoleService) Update(ctx context.Context, req *permissionV1.UpdateRoleRe
 
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
+		return nil, err
+	}
+
+	// 改角色权限即改权限边界（同 Create）。
+	if err = requireAdminOperator(ctx, s.log, "role update"); err != nil {
 		return nil, err
 	}
 
@@ -118,6 +128,8 @@ func (s *RoleService) Update(ctx context.Context, req *permissionV1.UpdateRoleRe
 	}
 
 	// 保护角色字段不可修改
+	// 保护角色字段不可修改：permissions 一并纳入黑名单——否则可给自己的
+	// tenant:manager 副本追加全量权限，把「受保护」架空。
 	if r.GetIsProtected() {
 		if len(req.GetUpdateMask().Paths) > 0 {
 			req.GetUpdateMask().Paths = utils.FilterBlacklist(req.GetUpdateMask().Paths, []string{
@@ -125,12 +137,14 @@ func (s *RoleService) Update(ctx context.Context, req *permissionV1.UpdateRoleRe
 				"type",
 				"status",
 				"code",
+				"permissions",
 			})
 		} else {
 			req.Data.IsProtected = nil
 			req.Data.Type = nil
 			req.Data.Status = nil
 			req.Data.Code = nil
+			req.Data.Permissions = nil
 		}
 	}
 
@@ -140,6 +154,10 @@ func (s *RoleService) Update(ctx context.Context, req *permissionV1.UpdateRoleRe
 func (s *RoleService) Delete(ctx context.Context, req *permissionV1.DeleteRoleRequest) (*emptypb.Empty, error) {
 	if req == nil {
 		return nil, adminV1.ErrorBadRequest("invalid request")
+	}
+
+	if err := requireAdminOperator(ctx, s.log, "role delete"); err != nil {
+		return nil, err
 	}
 
 	return s.roleServiceClient.Delete(ctx, req)

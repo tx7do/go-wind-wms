@@ -12,6 +12,7 @@ import (
 	binding "github.com/go-kratos/kratos/v2/transport/http/binding"
 	v1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	v11 "go-wind-wms/api/gen/go/asn/service/v1"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
 
 // This is a compile-time assertion to ensure that this generated file
@@ -21,6 +22,9 @@ var _ = binding.EncodeURL
 
 const _ = http.SupportPackageIsVersion1
 
+const OperationAsnServiceAnnounce = "/app.service.v1.AsnService/Announce"
+const OperationAsnServiceCancel = "/app.service.v1.AsnService/Cancel"
+const OperationAsnServiceClose = "/app.service.v1.AsnService/Close"
 const OperationAsnServiceGet = "/app.service.v1.AsnService/Get"
 const OperationAsnServiceGetByNumber = "/app.service.v1.AsnService/GetByNumber"
 const OperationAsnServiceList = "/app.service.v1.AsnService/List"
@@ -28,6 +32,12 @@ const OperationAsnServicePutaway = "/app.service.v1.AsnService/Putaway"
 const OperationAsnServiceReceive = "/app.service.v1.AsnService/Receive"
 
 type AsnServiceHTTPServer interface {
+	// Announce 宣告到货（DRAFT → ANNOUNCED，之后明细不可再改，可开始收货）
+	Announce(context.Context, *v11.AnnounceAsnRequest) (*emptypb.Empty, error)
+	// Cancel 取消到货通知单（ANNOUNCED/RECEIVING → CANCELLED）
+	Cancel(context.Context, *v11.CancelAsnRequest) (*emptypb.Empty, error)
+	// Close 完结到货通知单（→ COMPLETED 终态，允许短收完结）
+	Close(context.Context, *v11.CloseAsnRequest) (*emptypb.Empty, error)
 	// Get 查询到货通知单详情（含明细）
 	Get(context.Context, *v11.GetAsnRequest) (*v11.Asn, error)
 	// GetByNumber 按单号查询（PDA 扫码入口）
@@ -47,6 +57,9 @@ func RegisterAsnServiceHTTPServer(s *http.Server, srv AsnServiceHTTPServer) {
 	r.GET("/app/v1/asns/{id}", _AsnService_Get1_HTTP_Handler(srv))
 	r.POST("/app/v1/asns/{asn_id}/receive", _AsnService_Receive0_HTTP_Handler(srv))
 	r.POST("/app/v1/asns/{asn_id}/putaway", _AsnService_Putaway0_HTTP_Handler(srv))
+	r.POST("/app/v1/asns/{id}/announce", _AsnService_Announce0_HTTP_Handler(srv))
+	r.POST("/app/v1/asns/{id}/cancel", _AsnService_Cancel1_HTTP_Handler(srv))
+	r.POST("/app/v1/asns/{id}/close", _AsnService_Close0_HTTP_Handler(srv))
 }
 
 func _AsnService_List1_HTTP_Handler(srv AsnServiceHTTPServer) func(ctx http.Context) error {
@@ -162,7 +175,88 @@ func _AsnService_Putaway0_HTTP_Handler(srv AsnServiceHTTPServer) func(ctx http.C
 	}
 }
 
+func _AsnService_Announce0_HTTP_Handler(srv AsnServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.AnnounceAsnRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationAsnServiceAnnounce)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.Announce(ctx, req.(*v11.AnnounceAsnRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*emptypb.Empty)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _AsnService_Cancel1_HTTP_Handler(srv AsnServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.CancelAsnRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationAsnServiceCancel)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.Cancel(ctx, req.(*v11.CancelAsnRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*emptypb.Empty)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _AsnService_Close0_HTTP_Handler(srv AsnServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.CloseAsnRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationAsnServiceClose)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.Close(ctx, req.(*v11.CloseAsnRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*emptypb.Empty)
+		return ctx.Result(200, reply)
+	}
+}
+
 type AsnServiceHTTPClient interface {
+	// Announce 宣告到货（DRAFT → ANNOUNCED，之后明细不可再改，可开始收货）
+	Announce(ctx context.Context, req *v11.AnnounceAsnRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	// Cancel 取消到货通知单（ANNOUNCED/RECEIVING → CANCELLED）
+	Cancel(ctx context.Context, req *v11.CancelAsnRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	// Close 完结到货通知单（→ COMPLETED 终态，允许短收完结）
+	Close(ctx context.Context, req *v11.CloseAsnRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	// Get 查询到货通知单详情（含明细）
 	Get(ctx context.Context, req *v11.GetAsnRequest, opts ...http.CallOption) (rsp *v11.Asn, err error)
 	// GetByNumber 按单号查询（PDA 扫码入口）
@@ -181,6 +275,48 @@ type AsnServiceHTTPClientImpl struct {
 
 func NewAsnServiceHTTPClient(client *http.Client) AsnServiceHTTPClient {
 	return &AsnServiceHTTPClientImpl{client}
+}
+
+// Announce 宣告到货（DRAFT → ANNOUNCED，之后明细不可再改，可开始收货）
+func (c *AsnServiceHTTPClientImpl) Announce(ctx context.Context, in *v11.AnnounceAsnRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
+	var out emptypb.Empty
+	pattern := "/app/v1/asns/{id}/announce"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationAsnServiceAnnounce))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Cancel 取消到货通知单（ANNOUNCED/RECEIVING → CANCELLED）
+func (c *AsnServiceHTTPClientImpl) Cancel(ctx context.Context, in *v11.CancelAsnRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
+	var out emptypb.Empty
+	pattern := "/app/v1/asns/{id}/cancel"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationAsnServiceCancel))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Close 完结到货通知单（→ COMPLETED 终态，允许短收完结）
+func (c *AsnServiceHTTPClientImpl) Close(ctx context.Context, in *v11.CloseAsnRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
+	var out emptypb.Empty
+	pattern := "/app/v1/asns/{id}/close"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationAsnServiceClose))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // Get 查询到货通知单详情（含明细）

@@ -46,4 +46,28 @@ service AsnService {
       body: "*"
     };
   }
+
+  // 宣告到货（DRAFT → ANNOUNCED，之后明细不可再改，可开始收货）
+  rpc Announce (asn.service.v1.AnnounceAsnRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/app/v1/asns/{id}/announce"
+      body: "*"
+    };
+  }
+
+  // 取消到货通知单（ANNOUNCED/RECEIVING → CANCELLED）
+  rpc Cancel (asn.service.v1.CancelAsnRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/app/v1/asns/{id}/cancel"
+      body: "*"
+    };
+  }
+
+  // 完结到货通知单（→ COMPLETED 终态，允许短收完结）
+  rpc Close (asn.service.v1.CloseAsnRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/app/v1/asns/{id}/close"
+      body: "*"
+    };
+  }
 }

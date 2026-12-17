@@ -15,6 +15,7 @@ import (
 
 	authenticationV1 "go-wind-wms/api/gen/go/authentication/service/v1"
 
+	"go-wind-wms/pkg/netutil"
 	"go-wind-wms/pkg/serviceid"
 )
 
@@ -35,6 +36,10 @@ func newApp(
 }
 
 func runApp() error {
+	// 可信代理链：审计 IP 与登录限流取真实客户端 IP 的依据。
+	// 未配置 GOWIND_TRUSTED_PROXIES 时 XFF 一律不信任（直连部署防伪造）。
+	netutil.SetTrustedProxiesFromEnv()
+
 	ctx := bootstrap.NewContext(
 		context.Background(),
 		&conf.AppInfo{

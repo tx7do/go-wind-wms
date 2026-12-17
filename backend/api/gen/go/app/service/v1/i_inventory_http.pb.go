@@ -264,6 +264,7 @@ func (c *StockQuantServiceHTTPClientImpl) List(ctx context.Context, in *v1.Pagin
 const OperationStockPickingServiceCancel = "/app.service.v1.StockPickingService/Cancel"
 const OperationStockPickingServiceConfirm = "/app.service.v1.StockPickingService/Confirm"
 const OperationStockPickingServiceCreate = "/app.service.v1.StockPickingService/Create"
+const OperationStockPickingServiceCreateOutgoing = "/app.service.v1.StockPickingService/CreateOutgoing"
 const OperationStockPickingServiceGet = "/app.service.v1.StockPickingService/Get"
 const OperationStockPickingServiceGetStockPickingByNumber = "/app.service.v1.StockPickingService/GetStockPickingByNumber"
 const OperationStockPickingServiceList = "/app.service.v1.StockPickingService/List"
@@ -276,6 +277,9 @@ type StockPickingServiceHTTPServer interface {
 	Confirm(context.Context, *v11.ConfirmStockPickingRequest) (*emptypb.Empty, error)
 	// Create 创建拣货单（扫码调拨 / 盘点：type=INVENTORY_ADJUSTMENT + 带符号差异明细）
 	Create(context.Context, *v11.CreateStockPickingRequest) (*emptypb.Empty, error)
+	// CreateOutgoing 新建出库单并回传完整单据（Create 只返回 Empty 拿不到新单，
+	// PDA 需要创建后直接进入扫码核对页）。
+	CreateOutgoing(context.Context, *v11.CreateStockPickingRequest) (*v11.StockPicking, error)
 	// Get 查询拣货单详情
 	Get(context.Context, *v11.GetStockPickingRequest) (*v11.StockPicking, error)
 	// GetStockPickingByNumber 按拣货单号查询（PDA 扫码入口）
@@ -292,9 +296,10 @@ func RegisterStockPickingServiceHTTPServer(s *http.Server, srv StockPickingServi
 	r.GET("/app/v1/stock-pickings/{id}", _StockPickingService_Get4_HTTP_Handler(srv))
 	r.GET("/app/v1/stock-pickings/by-number/{number}", _StockPickingService_GetStockPickingByNumber0_HTTP_Handler(srv))
 	r.POST("/app/v1/stock-pickings", _StockPickingService_Create0_HTTP_Handler(srv))
+	r.POST("/app/v1/stock-pickings/outgoing", _StockPickingService_CreateOutgoing0_HTTP_Handler(srv))
 	r.POST("/app/v1/stock-pickings/{id}:confirm", _StockPickingService_Confirm0_HTTP_Handler(srv))
 	r.POST("/app/v1/stock-pickings/{id}:validate", _StockPickingService_Validate0_HTTP_Handler(srv))
-	r.POST("/app/v1/stock-pickings/{id}:cancel", _StockPickingService_Cancel1_HTTP_Handler(srv))
+	r.POST("/app/v1/stock-pickings/{id}:cancel", _StockPickingService_Cancel2_HTTP_Handler(srv))
 }
 
 func _StockPickingService_List4_HTTP_Handler(srv StockPickingServiceHTTPServer) func(ctx http.Context) error {
@@ -382,6 +387,28 @@ func _StockPickingService_Create0_HTTP_Handler(srv StockPickingServiceHTTPServer
 	}
 }
 
+func _StockPickingService_CreateOutgoing0_HTTP_Handler(srv StockPickingServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.CreateStockPickingRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationStockPickingServiceCreateOutgoing)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CreateOutgoing(ctx, req.(*v11.CreateStockPickingRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.StockPicking)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _StockPickingService_Confirm0_HTTP_Handler(srv StockPickingServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.ConfirmStockPickingRequest
@@ -432,7 +459,7 @@ func _StockPickingService_Validate0_HTTP_Handler(srv StockPickingServiceHTTPServ
 	}
 }
 
-func _StockPickingService_Cancel1_HTTP_Handler(srv StockPickingServiceHTTPServer) func(ctx http.Context) error {
+func _StockPickingService_Cancel2_HTTP_Handler(srv StockPickingServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.CancelStockPickingRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -464,6 +491,9 @@ type StockPickingServiceHTTPClient interface {
 	Confirm(ctx context.Context, req *v11.ConfirmStockPickingRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	// Create 创建拣货单（扫码调拨 / 盘点：type=INVENTORY_ADJUSTMENT + 带符号差异明细）
 	Create(ctx context.Context, req *v11.CreateStockPickingRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	// CreateOutgoing 新建出库单并回传完整单据（Create 只返回 Empty 拿不到新单，
+	// PDA 需要创建后直接进入扫码核对页）。
+	CreateOutgoing(ctx context.Context, req *v11.CreateStockPickingRequest, opts ...http.CallOption) (rsp *v11.StockPicking, err error)
 	// Get 查询拣货单详情
 	Get(ctx context.Context, req *v11.GetStockPickingRequest, opts ...http.CallOption) (rsp *v11.StockPicking, err error)
 	// GetStockPickingByNumber 按拣货单号查询（PDA 扫码入口）
@@ -516,6 +546,21 @@ func (c *StockPickingServiceHTTPClientImpl) Create(ctx context.Context, in *v11.
 	pattern := "/app/v1/stock-pickings"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationStockPickingServiceCreate))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateOutgoing 新建出库单并回传完整单据（Create 只返回 Empty 拿不到新单，
+// PDA 需要创建后直接进入扫码核对页）。
+func (c *StockPickingServiceHTTPClientImpl) CreateOutgoing(ctx context.Context, in *v11.CreateStockPickingRequest, opts ...http.CallOption) (*v11.StockPicking, error) {
+	var out v11.StockPicking
+	pattern := "/app/v1/stock-pickings/outgoing"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationStockPickingServiceCreateOutgoing))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {

@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/url"
+	"strings"
 
 	"github.com/go-kratos/kratos/v2/transport/http"
 	"github.com/tx7do/go-utils/trans"
@@ -19,6 +20,79 @@ import (
 
 	appViewer "go-wind-wms/pkg/entgo/viewer"
 )
+
+// sensitiveRequestBodyKeys 请求体脱敏的键名（小写包含匹配）。
+// API 审计此前全量落请求体且无长度上限：明文 api_key、SMTP 密码、webhook secret、
+// 用户密码、超大 base64 附件全部进了审计表——任何能读该表的入口都能拿到这些明文
+// 凭据，超长体还会灌爆审计表。
+var sensitiveRequestBodyKeys = []string{
+	"password", "passwd", "secret", "token", "apikey", "api_key",
+	"authorization", "credential", "contentbase64", "private_key",
+}
+
+// maxAuditBodySnapshot 落审计的请求体快照上限。
+const maxAuditBodySnapshot = 64 << 10
+
+const redactedMarker = "[REDACTED]"
+
+// sanitizeAuditRequestBody 对落审计的请求体做脱敏 + 限长。
+// JSON 体按键名递归遮蔽；非 JSON 体原样截断。截断处补标记。
+func sanitizeAuditRequestBody(body []byte) string {
+	if len(body) == 0 {
+		return ""
+	}
+	truncated := false
+	snap := body
+	if len(body) > maxAuditBodySnapshot {
+		snap = body[:maxAuditBodySnapshot]
+		truncated = true
+	}
+
+	var out any
+	if err := json.Unmarshal(snap, &out); err == nil {
+		maskSensitiveJSON(out)
+		if b, jerr := json.Marshal(out); jerr == nil {
+			s := string(b)
+			if truncated {
+				s += "...[truncated]"
+			}
+			return s
+		}
+	}
+
+	s := string(snap)
+	if truncated {
+		s += "...[truncated]"
+	}
+	return s
+}
+
+func isSensitiveRequestBodyKey(key string) bool {
+	lk := strings.ToLower(key)
+	for _, s := range sensitiveRequestBodyKeys {
+		if strings.Contains(lk, s) {
+			return true
+		}
+	}
+	return false
+}
+
+func maskSensitiveJSON(node any) {
+	switch v := node.(type) {
+	case map[string]any:
+		for k, val := range v {
+			if isSensitiveRequestBodyKey(k) {
+				v[k] = redactedMarker
+				continue
+			}
+			maskSensitiveJSON(val)
+		}
+	case []any:
+		for _, item := range v {
+			maskSensitiveJSON(item)
+		}
+	}
+}
 
 type ApiAuditLogMiddleware struct {
 	op *options
@@ -53,7 +127,7 @@ func (a *ApiAuditLogMiddleware) Handle(ctx context.Context, htr *http.Transport,
 	apiAuditLog.IpAddress = trans.Ptr(clientIp)
 	apiAuditLog.RequestId = trans.Ptr(getRequestId(htr.Request()))
 	apiAuditLog.RequestUri = trans.Ptr(requestUri)
-	apiAuditLog.RequestBody = trans.Ptr(string(bodyBytes))
+	apiAuditLog.RequestBody = trans.Ptr(sanitizeAuditRequestBody(bodyBytes))
 
 	ut := extractAuthToken(htr)
 	if ut != nil {

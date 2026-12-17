@@ -80,6 +80,15 @@ service StockPickingService {
     };
   }
 
+  // 新建出库单并回传完整单据（Create 只返回 Empty 拿不到新单，
+  // PDA 需要创建后直接进入扫码核对页）。
+  rpc CreateOutgoing (inventory.service.v1.CreateStockPickingRequest) returns (inventory.service.v1.StockPicking) {
+    option (google.api.http) = {
+      post: "/app/v1/stock-pickings/outgoing"
+      body: "*"
+    };
+  }
+
   // 确认拣货单
   rpc Confirm (inventory.service.v1.ConfirmStockPickingRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = {

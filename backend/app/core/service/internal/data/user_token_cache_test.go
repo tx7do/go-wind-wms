@@ -169,14 +169,17 @@ func TestUserTokenCache_VerifyAndRevokeTokenPair(t *testing.T) {
 	assert.NoError(t, err)
 	assert.True(t, valid, "第一次验证应成功")
 
-	// 验证旧令牌对已被删除
+	// 验证旧 AT 仍在（轮换不再删旧 AT：多端并发轮换会互杀在用令牌），
+	// 旧 RT 已删除，且原值进入宽限集合
 	valid, err = repo.IsValidAccessToken(ctx, clientType, userId, jti, atVal)
 	assert.NoError(t, err)
-	assert.False(t, valid, "旧 Access Token 应已被删除")
+	assert.True(t, valid, "旧 Access Token 应保留至自身 TTL")
 
 	valid, err = repo.IsValidRefreshToken(ctx, clientType, userId, jti, rtVal)
 	assert.NoError(t, err)
 	assert.False(t, valid, "旧 Refresh Token 应已被删除")
+
+	assert.True(t, repo.IsGraceRefreshToken(ctx, clientType, userId, rtVal), "旧 RT 应进入宽限集合")
 
 	// 第二次原子验证：应失败（已被吊销）
 	valid, err = repo.VerifyAndRevokeTokenPair(ctx, clientType, userId, jti, rtVal)
@@ -195,4 +198,60 @@ func TestUserTokenCache_VerifyAndRevokeTokenPair(t *testing.T) {
 	valid, err = repo.IsValidRefreshToken(ctx, clientType, userId, jti, rtVal)
 	assert.NoError(t, err)
 	assert.True(t, valid, "验证失败时不应删除令牌")
+}
+
+// TestUserTokenCache_RevokeTokenByJti_PurgesLineage 踢下线须沿代际链删除
+// 整条世系的 AT——轮换不再删旧 AT，只删当前 jti 会漏掉更早各代。
+func TestUserTokenCache_RevokeTokenByJti_PurgesLineage(t *testing.T) {
+	mr, err := miniredis.Run()
+	assert.NoError(t, err)
+	defer mr.Close()
+
+	rdb := redis.NewClient(&redis.Options{Addr: mr.Addr()})
+	ctx := context.Background()
+
+	cfg := &conf.Bootstrap{
+		Server: &conf.Server{
+			Rest: &conf.Server_REST{
+				Middleware: &conf.Middleware{
+					Auth: &conf.Middleware_Auth{Method: "HS256", Key: "some_api_key"},
+				},
+			},
+		},
+		Data: &conf.Data{Redis: &conf.Data_Redis{Addr: mr.Addr()}},
+	}
+	bctx := bootstrap.NewContextWithParam(ctx, &conf.AppInfo{}, cfg, log.DefaultLogger)
+	repo := NewUserTokenCache(bctx, rdb)
+
+	clientType := authenticationV1.ClientType_app
+	const userId int64 = 42
+
+	// 三代会话：jti1 → jti2 → jti3，各代 AT 都还在 TTL 内
+	for i, jti := range []string{"j1", "j2", "j3"} {
+		terr := repo.AddTokenPair(ctx, clientType, userId, jti, "at"+jti, "rt"+jti, 0, 0)
+		assert.NoError(t, terr)
+		if i > 0 {
+			prev := []string{"j1", "j2"}[i-1]
+			assert.NoError(t, repo.AddTokenLineage(ctx, clientType, userId, jti, prev, 0))
+		}
+	}
+
+	// 让 j2 走一次真实轮换，把 rtj2 推进宽限窗
+	ok, err := repo.VerifyAndRevokeTokenPair(ctx, clientType, userId, "j2", "rtj2")
+	assert.NoError(t, err)
+	assert.True(t, ok)
+	assert.True(t, repo.IsGraceRefreshToken(ctx, clientType, userId, "rtj2"))
+
+	// 踢掉最新一代
+	assert.NoError(t, repo.RevokeTokenByJti(ctx, clientType, userId, "j3"))
+
+	// 宽限集合应一并清除，否则被踢前刚轮换掉的旧 RT 仍能换出新会话
+	assert.False(t, repo.IsGraceRefreshToken(ctx, clientType, userId, "rtj2"))
+
+	// 整条世系的 AT 都应被删
+	for _, jti := range []string{"j1", "j2", "j3"} {
+		valid, err := repo.IsValidAccessToken(ctx, clientType, userId, jti, "at"+jti)
+		assert.NoError(t, err)
+		assert.False(t, valid, "世系 AT %s 应被删除", jti)
+	}
 }

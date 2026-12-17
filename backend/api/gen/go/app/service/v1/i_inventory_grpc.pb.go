@@ -362,6 +362,7 @@ const (
 	StockPickingService_Get_FullMethodName                     = "/app.service.v1.StockPickingService/Get"
 	StockPickingService_GetStockPickingByNumber_FullMethodName = "/app.service.v1.StockPickingService/GetStockPickingByNumber"
 	StockPickingService_Create_FullMethodName                  = "/app.service.v1.StockPickingService/Create"
+	StockPickingService_CreateOutgoing_FullMethodName          = "/app.service.v1.StockPickingService/CreateOutgoing"
 	StockPickingService_Confirm_FullMethodName                 = "/app.service.v1.StockPickingService/Confirm"
 	StockPickingService_Validate_FullMethodName                = "/app.service.v1.StockPickingService/Validate"
 	StockPickingService_Cancel_FullMethodName                  = "/app.service.v1.StockPickingService/Cancel"
@@ -381,6 +382,9 @@ type StockPickingServiceClient interface {
 	GetStockPickingByNumber(ctx context.Context, in *v11.GetStockPickingByNumberRequest, opts ...grpc.CallOption) (*v11.StockPicking, error)
 	// 创建拣货单（扫码调拨 / 盘点：type=INVENTORY_ADJUSTMENT + 带符号差异明细）
 	Create(ctx context.Context, in *v11.CreateStockPickingRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// 新建出库单并回传完整单据（Create 只返回 Empty 拿不到新单，
+	// PDA 需要创建后直接进入扫码核对页）。
+	CreateOutgoing(ctx context.Context, in *v11.CreateStockPickingRequest, opts ...grpc.CallOption) (*v11.StockPicking, error)
 	// 确认拣货单
 	Confirm(ctx context.Context, in *v11.ConfirmStockPickingRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// 校验拣货单
@@ -437,6 +441,16 @@ func (c *stockPickingServiceClient) Create(ctx context.Context, in *v11.CreateSt
 	return out, nil
 }
 
+func (c *stockPickingServiceClient) CreateOutgoing(ctx context.Context, in *v11.CreateStockPickingRequest, opts ...grpc.CallOption) (*v11.StockPicking, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v11.StockPicking)
+	err := c.cc.Invoke(ctx, StockPickingService_CreateOutgoing_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *stockPickingServiceClient) Confirm(ctx context.Context, in *v11.ConfirmStockPickingRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
@@ -481,6 +495,9 @@ type StockPickingServiceServer interface {
 	GetStockPickingByNumber(context.Context, *v11.GetStockPickingByNumberRequest) (*v11.StockPicking, error)
 	// 创建拣货单（扫码调拨 / 盘点：type=INVENTORY_ADJUSTMENT + 带符号差异明细）
 	Create(context.Context, *v11.CreateStockPickingRequest) (*emptypb.Empty, error)
+	// 新建出库单并回传完整单据（Create 只返回 Empty 拿不到新单，
+	// PDA 需要创建后直接进入扫码核对页）。
+	CreateOutgoing(context.Context, *v11.CreateStockPickingRequest) (*v11.StockPicking, error)
 	// 确认拣货单
 	Confirm(context.Context, *v11.ConfirmStockPickingRequest) (*emptypb.Empty, error)
 	// 校验拣货单
@@ -508,6 +525,9 @@ func (UnimplementedStockPickingServiceServer) GetStockPickingByNumber(context.Co
 }
 func (UnimplementedStockPickingServiceServer) Create(context.Context, *v11.CreateStockPickingRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method Create not implemented")
+}
+func (UnimplementedStockPickingServiceServer) CreateOutgoing(context.Context, *v11.CreateStockPickingRequest) (*v11.StockPicking, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateOutgoing not implemented")
 }
 func (UnimplementedStockPickingServiceServer) Confirm(context.Context, *v11.ConfirmStockPickingRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method Confirm not implemented")
@@ -611,6 +631,24 @@ func _StockPickingService_Create_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _StockPickingService_CreateOutgoing_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v11.CreateStockPickingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(StockPickingServiceServer).CreateOutgoing(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: StockPickingService_CreateOutgoing_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(StockPickingServiceServer).CreateOutgoing(ctx, req.(*v11.CreateStockPickingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _StockPickingService_Confirm_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(v11.ConfirmStockPickingRequest)
 	if err := dec(in); err != nil {
@@ -687,6 +725,10 @@ var StockPickingService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Create",
 			Handler:    _StockPickingService_Create_Handler,
+		},
+		{
+			MethodName: "CreateOutgoing",
+			Handler:    _StockPickingService_CreateOutgoing_Handler,
 		},
 		{
 			MethodName: "Confirm",
