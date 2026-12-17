@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- PDA 扫码：摄像头权限（mobile_scanner）；声明为非必需，
+         无摄像头设备仍可用扫码页的手动输入回退。 -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application
         android:label="flutter_app"
         android:name="${applicationName}"

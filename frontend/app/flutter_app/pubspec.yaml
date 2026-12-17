@@ -75,6 +75,8 @@ dependencies:
   device_info_plus: ^13.1.0
   sensors_plus: any
   camera: ^0.12.0+1
+  mobile_scanner: ^7.0.1 # PDA 摄像头扫码（QR/Code128/Code39/EAN13/EAN8）
+  image_picker: ^1.2.4 # 头像选取
   wakelock_plus: ^1.1.6
   map_launcher: ^4.5.0 # 用于查找设备上安装的可用地图并使用标记启动它们或显示方向。
   url_launcher: ^6.2.6 # 打开url 拨打电话 发短信

@@ -201,7 +201,7 @@ class PaginationPagingRequest {
   /// 是否不分页，如果为true，则page和pageSize参数无效。
   bool? noPaging;
   /// 跳过的记录数（从0开始，默认0）
-  int? offset;
+  String? offset;
   /// 排序条件
   String? orderBy;
   /// 当前页码（从1开始，默认1）
@@ -237,7 +237,7 @@ class PaginationPagingRequest {
       filterExpr: json['filterExpr'] != null ? PaginationFilterExpr.fromJson(json['filterExpr'] as Map<String, dynamic>) : null,
       limit: json['limit'] as int?,
       noPaging: json['noPaging'] as bool?,
-      offset: json['offset'] != null ? int.parse(json['offset'].toString()) : null,
+      offset: json['offset'] != null ? json['offset'].toString() : null,
       orderBy: json['orderBy'] as String?,
       page: json['page'] as int?,
       pageSize: json['pageSize'] as int?,
@@ -254,7 +254,7 @@ class PaginationPagingRequest {
     if (filterExpr != null) json['filterExpr'] = filterExpr!.toJson();
     if (limit != null) json['limit'] = limit;
     if (noPaging != null) json['noPaging'] = noPaging;
-    if (offset != null) json['offset'] = offset.toString();
+    if (offset != null) json['offset'] = offset;
     if (orderBy != null) json['orderBy'] = orderBy;
     if (page != null) json['page'] = page;
     if (pageSize != null) json['pageSize'] = pageSize;
@@ -310,7 +310,7 @@ class PaginationPagingRequest {
     PaginationFilterExpr? filterExpr,
     int? limit,
     bool? noPaging,
-    int? offset,
+    String? offset,
     String? orderBy,
     int? page,
     int? pageSize,
@@ -355,7 +355,7 @@ class PaginationPagingRequest {
     // field 3: offset
     final f3 = offset;
     if (f3 != null) {
-      w.writeUint64(3, f3);
+      w.writeUint64(3, int.parse(f3));
     }
     // field 4: limit
     final f4 = limit;
@@ -424,7 +424,7 @@ class PaginationPagingRequest {
         }
         // field 3: offset
         case 3: {
-          m.offset = r.readUint64();
+          m.offset = r.readUint64().toString();
           break;
         }
         // field 4: limit
@@ -1033,7 +1033,7 @@ enum PaginationSorting$Direction {
 /// 查询审批请求列表 - 回应
 class ApprovalServiceV1ListApprovalRequestResponse {
   List<ApprovalServiceV1ApprovalRequest>? items;
-  int? total;
+  String? total;
 
   ApprovalServiceV1ListApprovalRequestResponse({
     this.items,
@@ -1043,14 +1043,14 @@ class ApprovalServiceV1ListApprovalRequestResponse {
   factory ApprovalServiceV1ListApprovalRequestResponse.fromJson(Map<String, dynamic> json) {
     return ApprovalServiceV1ListApprovalRequestResponse(
       items: (json['items'] as List<dynamic>?)?.map((e) => ApprovalServiceV1ApprovalRequest.fromJson(e as Map<String, dynamic>)).toList(),
-      total: json['total'] != null ? int.parse(json['total'].toString()) : null,
+      total: json['total'] != null ? json['total'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (items != null) json['items'] = items!.map((e) => e.toJson()).toList();
-    if (total != null) json['total'] = total.toString();
+    if (total != null) json['total'] = total;
     return json;
   }
 
@@ -1076,7 +1076,7 @@ class ApprovalServiceV1ListApprovalRequestResponse {
 
   ApprovalServiceV1ListApprovalRequestResponse copyWith({
     List<ApprovalServiceV1ApprovalRequest>? items,
-    int? total,
+    String? total,
   }) {
     return ApprovalServiceV1ListApprovalRequestResponse(
       items: items ?? this.items,
@@ -1100,7 +1100,7 @@ class ApprovalServiceV1ListApprovalRequestResponse {
     // field 2: total
     final f2 = total;
     if (f2 != null) {
-      w.writeInt64(2, f2);
+      w.writeInt64(2, int.parse(f2));
     }
   }
 
@@ -1119,7 +1119,7 @@ class ApprovalServiceV1ListApprovalRequestResponse {
         }
         // field 2: total
         case 2: {
-          m.total = r.readInt64();
+          m.total = r.readInt64().toString();
           break;
         }
         default: {
@@ -1134,8 +1134,8 @@ class ApprovalServiceV1ListApprovalRequestResponse {
 
 /// 审批请求
 class ApprovalServiceV1ApprovalRequest {
-  int? applicantId;
-  int? approverId;
+  String? applicantId;
+  String? approverId;
   ///
   /// Behaviors: OPTIONAL
   String? bizRef;
@@ -1146,15 +1146,15 @@ class ApprovalServiceV1ApprovalRequest {
   /// Behaviors: OPTIONAL
   String? comment;
   String? createdAt;
-  int? createdBy;
+  String? createdBy;
   /// 多级审批：创建时从生效流程快照（<=1 为传统单级审批）
   int? currentStep;
   String? deletedAt;
-  int? deletedBy;
-  int? flowId;
+  String? deletedBy;
+  String? flowId;
   ///
   /// Behaviors: OPTIONAL
-  int? id;
+  String? id;
   String? remark;
   ///
   /// Behaviors: OPTIONAL
@@ -1162,13 +1162,13 @@ class ApprovalServiceV1ApprovalRequest {
   ///
   /// Behaviors: OPTIONAL
   String? summary;
-  int? tenantId;
+  String? tenantId;
   ///
   /// Behaviors: OPTIONAL
   String? title;
   int? totalSteps;
   String? updatedAt;
-  int? updatedBy;
+  String? updatedBy;
 
   ApprovalServiceV1ApprovalRequest({
     this.applicantId,
@@ -1195,51 +1195,51 @@ class ApprovalServiceV1ApprovalRequest {
 
   factory ApprovalServiceV1ApprovalRequest.fromJson(Map<String, dynamic> json) {
     return ApprovalServiceV1ApprovalRequest(
-      applicantId: json['applicantId'] != null ? int.parse(json['applicantId'].toString()) : null,
-      approverId: json['approverId'] != null ? int.parse(json['approverId'].toString()) : null,
+      applicantId: json['applicantId'] != null ? json['applicantId'].toString() : null,
+      approverId: json['approverId'] != null ? json['approverId'].toString() : null,
       bizRef: json['bizRef'] as String?,
       bizType: json['bizType'] as String?,
       comment: json['comment'] as String?,
       createdAt: json['createdAt'] as String?,
-      createdBy: json['createdBy'] != null ? int.parse(json['createdBy'].toString()) : null,
+      createdBy: json['createdBy'] != null ? json['createdBy'].toString() : null,
       currentStep: json['currentStep'] as int?,
       deletedAt: json['deletedAt'] as String?,
-      deletedBy: json['deletedBy'] != null ? int.parse(json['deletedBy'].toString()) : null,
-      flowId: json['flowId'] != null ? int.parse(json['flowId'].toString()) : null,
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      deletedBy: json['deletedBy'] != null ? json['deletedBy'].toString() : null,
+      flowId: json['flowId'] != null ? json['flowId'].toString() : null,
+      id: json['id'] != null ? json['id'].toString() : null,
       remark: json['remark'] as String?,
       status: json['status'] != null ? ApprovalServiceV1ApprovalRequest$Status.fromString(json['status'] as String) : null,
       summary: json['summary'] as String?,
-      tenantId: json['tenantId'] != null ? int.parse(json['tenantId'].toString()) : null,
+      tenantId: json['tenantId'] != null ? json['tenantId'].toString() : null,
       title: json['title'] as String?,
       totalSteps: json['totalSteps'] as int?,
       updatedAt: json['updatedAt'] as String?,
-      updatedBy: json['updatedBy'] != null ? int.parse(json['updatedBy'].toString()) : null,
+      updatedBy: json['updatedBy'] != null ? json['updatedBy'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (applicantId != null) json['applicantId'] = applicantId.toString();
-    if (approverId != null) json['approverId'] = approverId.toString();
+    if (applicantId != null) json['applicantId'] = applicantId;
+    if (approverId != null) json['approverId'] = approverId;
     if (bizRef != null) json['bizRef'] = bizRef;
     if (bizType != null) json['bizType'] = bizType;
     if (comment != null) json['comment'] = comment;
     if (createdAt != null) json['createdAt'] = createdAt;
-    if (createdBy != null) json['createdBy'] = createdBy.toString();
+    if (createdBy != null) json['createdBy'] = createdBy;
     if (currentStep != null) json['currentStep'] = currentStep;
     if (deletedAt != null) json['deletedAt'] = deletedAt;
-    if (deletedBy != null) json['deletedBy'] = deletedBy.toString();
-    if (flowId != null) json['flowId'] = flowId.toString();
-    if (id != null) json['id'] = id.toString();
+    if (deletedBy != null) json['deletedBy'] = deletedBy;
+    if (flowId != null) json['flowId'] = flowId;
+    if (id != null) json['id'] = id;
     if (remark != null) json['remark'] = remark;
     if (status != null) json['status'] = status!.value;
     if (summary != null) json['summary'] = summary;
-    if (tenantId != null) json['tenantId'] = tenantId.toString();
+    if (tenantId != null) json['tenantId'] = tenantId;
     if (title != null) json['title'] = title;
     if (totalSteps != null) json['totalSteps'] = totalSteps;
     if (updatedAt != null) json['updatedAt'] = updatedAt;
-    if (updatedBy != null) json['updatedBy'] = updatedBy.toString();
+    if (updatedBy != null) json['updatedBy'] = updatedBy;
     return json;
   }
 
@@ -1300,26 +1300,26 @@ class ApprovalServiceV1ApprovalRequest {
   ]);
 
   ApprovalServiceV1ApprovalRequest copyWith({
-    int? applicantId,
-    int? approverId,
+    String? applicantId,
+    String? approverId,
     String? bizRef,
     String? bizType,
     String? comment,
     String? createdAt,
-    int? createdBy,
+    String? createdBy,
     int? currentStep,
     String? deletedAt,
-    int? deletedBy,
-    int? flowId,
-    int? id,
+    String? deletedBy,
+    String? flowId,
+    String? id,
     String? remark,
     ApprovalServiceV1ApprovalRequest$Status? status,
     String? summary,
-    int? tenantId,
+    String? tenantId,
     String? title,
     int? totalSteps,
     String? updatedAt,
-    int? updatedBy,
+    String? updatedBy,
   }) {
     return ApprovalServiceV1ApprovalRequest(
       applicantId: applicantId ?? this.applicantId,
@@ -1356,7 +1356,7 @@ class ApprovalServiceV1ApprovalRequest {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: title
     final f2 = title;
@@ -1386,12 +1386,12 @@ class ApprovalServiceV1ApprovalRequest {
     // field 7: applicantId
     final f7 = applicantId;
     if (f7 != null) {
-      w.writeInt64(7, f7);
+      w.writeInt64(7, int.parse(f7));
     }
     // field 8: approverId
     final f8 = approverId;
     if (f8 != null) {
-      w.writeInt64(8, f8);
+      w.writeInt64(8, int.parse(f8));
     }
     // field 9: comment
     final f9 = comment;
@@ -1416,27 +1416,27 @@ class ApprovalServiceV1ApprovalRequest {
     // field 13: flowId
     final f13 = flowId;
     if (f13 != null) {
-      w.writeInt64(13, f13);
+      w.writeInt64(13, int.parse(f13));
     }
     // field 20: tenantId
     final f20 = tenantId;
     if (f20 != null) {
-      w.writeInt64(20, f20);
+      w.writeInt64(20, int.parse(f20));
     }
     // field 100: createdBy
     final f100 = createdBy;
     if (f100 != null) {
-      w.writeInt64(100, f100);
+      w.writeInt64(100, int.parse(f100));
     }
     // field 101: updatedBy
     final f101 = updatedBy;
     if (f101 != null) {
-      w.writeInt64(101, f101);
+      w.writeInt64(101, int.parse(f101));
     }
     // field 102: deletedBy
     final f102 = deletedBy;
     if (f102 != null) {
-      w.writeInt64(102, f102);
+      w.writeInt64(102, int.parse(f102));
     }
     // field 200: createdAt
     final f200 = createdAt;
@@ -1465,7 +1465,7 @@ class ApprovalServiceV1ApprovalRequest {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         // field 2: title
@@ -1495,12 +1495,12 @@ class ApprovalServiceV1ApprovalRequest {
         }
         // field 7: applicantId
         case 7: {
-          m.applicantId = r.readInt64();
+          m.applicantId = r.readInt64().toString();
           break;
         }
         // field 8: approverId
         case 8: {
-          m.approverId = r.readInt64();
+          m.approverId = r.readInt64().toString();
           break;
         }
         // field 9: comment
@@ -1525,27 +1525,27 @@ class ApprovalServiceV1ApprovalRequest {
         }
         // field 13: flowId
         case 13: {
-          m.flowId = r.readInt64();
+          m.flowId = r.readInt64().toString();
           break;
         }
         // field 20: tenantId
         case 20: {
-          m.tenantId = r.readInt64();
+          m.tenantId = r.readInt64().toString();
           break;
         }
         // field 100: createdBy
         case 100: {
-          m.createdBy = r.readInt64();
+          m.createdBy = r.readInt64().toString();
           break;
         }
         // field 101: updatedBy
         case 101: {
-          m.updatedBy = r.readInt64();
+          m.updatedBy = r.readInt64().toString();
           break;
         }
         // field 102: deletedBy
         case 102: {
-          m.deletedBy = r.readInt64();
+          m.deletedBy = r.readInt64().toString();
           break;
         }
         // field 200: createdAt
@@ -1599,7 +1599,7 @@ enum ApprovalServiceV1ApprovalRequest$Status {
 
 /// 查询审批请求详情 - 请求
 class ApprovalServiceV1GetApprovalRequestRequest {
-  int? id;
+  String? id;
   String? viewMask;
 
   ApprovalServiceV1GetApprovalRequestRequest({
@@ -1609,14 +1609,14 @@ class ApprovalServiceV1GetApprovalRequestRequest {
 
   factory ApprovalServiceV1GetApprovalRequestRequest.fromJson(Map<String, dynamic> json) {
     return ApprovalServiceV1GetApprovalRequestRequest(
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
       viewMask: json['viewMask'] as String?,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     if (viewMask != null) json['viewMask'] = viewMask;
     return json;
   }
@@ -1642,7 +1642,7 @@ class ApprovalServiceV1GetApprovalRequestRequest {
   ]);
 
   ApprovalServiceV1GetApprovalRequestRequest copyWith({
-    int? id,
+    String? id,
     String? viewMask,
   }) {
     return ApprovalServiceV1GetApprovalRequestRequest(
@@ -1662,7 +1662,7 @@ class ApprovalServiceV1GetApprovalRequestRequest {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 100: viewMask
     final f100 = viewMask;
@@ -1681,7 +1681,7 @@ class ApprovalServiceV1GetApprovalRequestRequest {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         // field 100: viewMask
@@ -1702,7 +1702,7 @@ class ApprovalServiceV1GetApprovalRequestRequest {
 /// 通过审批 - 请求
 class ApprovalServiceV1ApproveApprovalRequestRequest {
   String? comment;
-  int? id;
+  String? id;
 
   ApprovalServiceV1ApproveApprovalRequestRequest({
     this.comment,
@@ -1712,14 +1712,14 @@ class ApprovalServiceV1ApproveApprovalRequestRequest {
   factory ApprovalServiceV1ApproveApprovalRequestRequest.fromJson(Map<String, dynamic> json) {
     return ApprovalServiceV1ApproveApprovalRequestRequest(
       comment: json['comment'] as String?,
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (comment != null) json['comment'] = comment;
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     return json;
   }
 
@@ -1745,7 +1745,7 @@ class ApprovalServiceV1ApproveApprovalRequestRequest {
 
   ApprovalServiceV1ApproveApprovalRequestRequest copyWith({
     String? comment,
-    int? id,
+    String? id,
   }) {
     return ApprovalServiceV1ApproveApprovalRequestRequest(
       comment: comment ?? this.comment,
@@ -1764,7 +1764,7 @@ class ApprovalServiceV1ApproveApprovalRequestRequest {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: comment
     final f2 = comment;
@@ -1783,7 +1783,7 @@ class ApprovalServiceV1ApproveApprovalRequestRequest {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         // field 2: comment
@@ -1808,7 +1808,7 @@ class ApprovalServiceV1ApproveApprovalRequestRequest {
 /// 驳回审批 - 请求
 class ApprovalServiceV1RejectApprovalRequestRequest {
   String? comment;
-  int? id;
+  String? id;
 
   ApprovalServiceV1RejectApprovalRequestRequest({
     this.comment,
@@ -1818,14 +1818,14 @@ class ApprovalServiceV1RejectApprovalRequestRequest {
   factory ApprovalServiceV1RejectApprovalRequestRequest.fromJson(Map<String, dynamic> json) {
     return ApprovalServiceV1RejectApprovalRequestRequest(
       comment: json['comment'] as String?,
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (comment != null) json['comment'] = comment;
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     return json;
   }
 
@@ -1851,7 +1851,7 @@ class ApprovalServiceV1RejectApprovalRequestRequest {
 
   ApprovalServiceV1RejectApprovalRequestRequest copyWith({
     String? comment,
-    int? id,
+    String? id,
   }) {
     return ApprovalServiceV1RejectApprovalRequestRequest(
       comment: comment ?? this.comment,
@@ -1870,7 +1870,7 @@ class ApprovalServiceV1RejectApprovalRequestRequest {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: comment
     final f2 = comment;
@@ -1889,7 +1889,7 @@ class ApprovalServiceV1RejectApprovalRequestRequest {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         // field 2: comment
@@ -1909,7 +1909,7 @@ class ApprovalServiceV1RejectApprovalRequestRequest {
 
 /// 撤销审批 - 请求
 class ApprovalServiceV1CancelApprovalRequestRequest {
-  int? id;
+  String? id;
 
   ApprovalServiceV1CancelApprovalRequestRequest({
     this.id,
@@ -1917,13 +1917,13 @@ class ApprovalServiceV1CancelApprovalRequestRequest {
 
   factory ApprovalServiceV1CancelApprovalRequestRequest.fromJson(Map<String, dynamic> json) {
     return ApprovalServiceV1CancelApprovalRequestRequest(
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     return json;
   }
 
@@ -1946,7 +1946,7 @@ class ApprovalServiceV1CancelApprovalRequestRequest {
   ]);
 
   ApprovalServiceV1CancelApprovalRequestRequest copyWith({
-    int? id,
+    String? id,
   }) {
     return ApprovalServiceV1CancelApprovalRequestRequest(
       id: id ?? this.id,
@@ -1964,7 +1964,7 @@ class ApprovalServiceV1CancelApprovalRequestRequest {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
   }
 
@@ -1978,7 +1978,7 @@ class ApprovalServiceV1CancelApprovalRequestRequest {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         default: {
@@ -2102,11 +2102,59 @@ class AsnServiceClient {
     ), headers: headers);
     return AsnServiceV1PutawayAsnResponse.fromJson(result as Map<String, dynamic>);
   }
+
+  /// 宣告到货（DRAFT → ANNOUNCED，之后明细不可再改，可开始收货）
+  Future<Map<String, dynamic>> announce(AsnServiceV1AnnounceAsnRequest request, {Map<String, String>? headers}) async {
+    if (request.id == null) {
+      throw ArgumentError('missing required field request.id');
+    }
+    final path = '/app/v1/asns/${request.id}/announce';
+    final bodyMap = request.toJson();
+    bodyMap.remove('id');
+    final body = jsonEncode(bodyMap);
+    final result = await _transport.unary(path, 'POST', body, TransportMeta(
+      service: 'AsnService',
+      method: 'Announce',
+    ), headers: headers);
+    return result as Map<String, dynamic>;
+  }
+
+  /// 取消到货通知单（ANNOUNCED/RECEIVING → CANCELLED）
+  Future<Map<String, dynamic>> cancel(AsnServiceV1CancelAsnRequest request, {Map<String, String>? headers}) async {
+    if (request.id == null) {
+      throw ArgumentError('missing required field request.id');
+    }
+    final path = '/app/v1/asns/${request.id}/cancel';
+    final bodyMap = request.toJson();
+    bodyMap.remove('id');
+    final body = jsonEncode(bodyMap);
+    final result = await _transport.unary(path, 'POST', body, TransportMeta(
+      service: 'AsnService',
+      method: 'Cancel',
+    ), headers: headers);
+    return result as Map<String, dynamic>;
+  }
+
+  /// 完结到货通知单（→ COMPLETED 终态，允许短收完结）
+  Future<Map<String, dynamic>> close(AsnServiceV1CloseAsnRequest request, {Map<String, String>? headers}) async {
+    if (request.id == null) {
+      throw ArgumentError('missing required field request.id');
+    }
+    final path = '/app/v1/asns/${request.id}/close';
+    final bodyMap = request.toJson();
+    bodyMap.remove('id');
+    final body = jsonEncode(bodyMap);
+    final result = await _transport.unary(path, 'POST', body, TransportMeta(
+      service: 'AsnService',
+      method: 'Close',
+    ), headers: headers);
+    return result as Map<String, dynamic>;
+  }
 }
 
 class AsnServiceV1ListAsnResponse {
   List<AsnServiceV1Asn>? items;
-  int? total;
+  String? total;
 
   AsnServiceV1ListAsnResponse({
     this.items,
@@ -2116,14 +2164,14 @@ class AsnServiceV1ListAsnResponse {
   factory AsnServiceV1ListAsnResponse.fromJson(Map<String, dynamic> json) {
     return AsnServiceV1ListAsnResponse(
       items: (json['items'] as List<dynamic>?)?.map((e) => AsnServiceV1Asn.fromJson(e as Map<String, dynamic>)).toList(),
-      total: json['total'] != null ? int.parse(json['total'].toString()) : null,
+      total: json['total'] != null ? json['total'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (items != null) json['items'] = items!.map((e) => e.toJson()).toList();
-    if (total != null) json['total'] = total.toString();
+    if (total != null) json['total'] = total;
     return json;
   }
 
@@ -2149,7 +2197,7 @@ class AsnServiceV1ListAsnResponse {
 
   AsnServiceV1ListAsnResponse copyWith({
     List<AsnServiceV1Asn>? items,
-    int? total,
+    String? total,
   }) {
     return AsnServiceV1ListAsnResponse(
       items: items ?? this.items,
@@ -2168,7 +2216,7 @@ class AsnServiceV1ListAsnResponse {
     // field 1: total
     final f1 = total;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: items
     final f2 = items;
@@ -2187,7 +2235,7 @@ class AsnServiceV1ListAsnResponse {
       switch (r.fieldNumber) {
         // field 1: total
         case 1: {
-          m.total = r.readInt64();
+          m.total = r.readInt64().toString();
           break;
         }
         // field 2: items
@@ -2209,16 +2257,16 @@ class AsnServiceV1ListAsnResponse {
 class AsnServiceV1Asn {
   String? asnNumber;
   String? createdAt;
-  int? createdBy;
+  String? createdBy;
   String? expectedDate;
-  int? id;
+  String? id;
   List<AsnServiceV1AsnLine>? lines;
   String? partnerCode;
   String? remark;
   AsnServiceV1AsnStatus? status;
-  int? tenantId;
+  String? tenantId;
   String? updatedAt;
-  int? updatedBy;
+  String? updatedBy;
   String? warehouseCode;
 
   AsnServiceV1Asn({
@@ -2241,16 +2289,16 @@ class AsnServiceV1Asn {
     return AsnServiceV1Asn(
       asnNumber: json['asnNumber'] as String?,
       createdAt: json['createdAt'] as String?,
-      createdBy: json['createdBy'] != null ? int.parse(json['createdBy'].toString()) : null,
+      createdBy: json['createdBy'] != null ? json['createdBy'].toString() : null,
       expectedDate: json['expectedDate'] as String?,
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
       lines: (json['lines'] as List<dynamic>?)?.map((e) => AsnServiceV1AsnLine.fromJson(e as Map<String, dynamic>)).toList(),
       partnerCode: json['partnerCode'] as String?,
       remark: json['remark'] as String?,
       status: json['status'] != null ? AsnServiceV1AsnStatus.fromString(json['status'] as String) : null,
-      tenantId: json['tenantId'] != null ? int.parse(json['tenantId'].toString()) : null,
+      tenantId: json['tenantId'] != null ? json['tenantId'].toString() : null,
       updatedAt: json['updatedAt'] as String?,
-      updatedBy: json['updatedBy'] != null ? int.parse(json['updatedBy'].toString()) : null,
+      updatedBy: json['updatedBy'] != null ? json['updatedBy'].toString() : null,
       warehouseCode: json['warehouseCode'] as String?,
     );
   }
@@ -2259,16 +2307,16 @@ class AsnServiceV1Asn {
     final json = <String, dynamic>{};
     if (asnNumber != null) json['asnNumber'] = asnNumber;
     if (createdAt != null) json['createdAt'] = createdAt;
-    if (createdBy != null) json['createdBy'] = createdBy.toString();
+    if (createdBy != null) json['createdBy'] = createdBy;
     if (expectedDate != null) json['expectedDate'] = expectedDate;
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     if (lines != null) json['lines'] = lines!.map((e) => e.toJson()).toList();
     if (partnerCode != null) json['partnerCode'] = partnerCode;
     if (remark != null) json['remark'] = remark;
     if (status != null) json['status'] = status!.value;
-    if (tenantId != null) json['tenantId'] = tenantId.toString();
+    if (tenantId != null) json['tenantId'] = tenantId;
     if (updatedAt != null) json['updatedAt'] = updatedAt;
-    if (updatedBy != null) json['updatedBy'] = updatedBy.toString();
+    if (updatedBy != null) json['updatedBy'] = updatedBy;
     if (warehouseCode != null) json['warehouseCode'] = warehouseCode;
     return json;
   }
@@ -2318,16 +2366,16 @@ class AsnServiceV1Asn {
   AsnServiceV1Asn copyWith({
     String? asnNumber,
     String? createdAt,
-    int? createdBy,
+    String? createdBy,
     String? expectedDate,
-    int? id,
+    String? id,
     List<AsnServiceV1AsnLine>? lines,
     String? partnerCode,
     String? remark,
     AsnServiceV1AsnStatus? status,
-    int? tenantId,
+    String? tenantId,
     String? updatedAt,
-    int? updatedBy,
+    String? updatedBy,
     String? warehouseCode,
   }) {
     return AsnServiceV1Asn(
@@ -2358,7 +2406,7 @@ class AsnServiceV1Asn {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: asnNumber
     final f2 = asnNumber;
@@ -2398,17 +2446,17 @@ class AsnServiceV1Asn {
     // field 20: tenantId
     final f20 = tenantId;
     if (f20 != null) {
-      w.writeInt64(20, f20);
+      w.writeInt64(20, int.parse(f20));
     }
     // field 100: createdBy
     final f100 = createdBy;
     if (f100 != null) {
-      w.writeInt64(100, f100);
+      w.writeInt64(100, int.parse(f100));
     }
     // field 101: updatedBy
     final f101 = updatedBy;
     if (f101 != null) {
-      w.writeInt64(101, f101);
+      w.writeInt64(101, int.parse(f101));
     }
     // field 102: createdAt
     final f102 = createdAt;
@@ -2432,7 +2480,7 @@ class AsnServiceV1Asn {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         // field 2: asnNumber
@@ -2472,17 +2520,17 @@ class AsnServiceV1Asn {
         }
         // field 20: tenantId
         case 20: {
-          m.tenantId = r.readInt64();
+          m.tenantId = r.readInt64().toString();
           break;
         }
         // field 100: createdBy
         case 100: {
-          m.createdBy = r.readInt64();
+          m.createdBy = r.readInt64().toString();
           break;
         }
         // field 101: updatedBy
         case 101: {
-          m.updatedBy = r.readInt64();
+          m.updatedBy = r.readInt64().toString();
           break;
         }
         // field 102: createdAt
@@ -2528,14 +2576,14 @@ enum AsnServiceV1AsnStatus {
 
 /// 到货明细
 class AsnServiceV1AsnLine {
-  int? asnId;
-  int? expectedQty;
+  String? asnId;
+  String? expectedQty;
   String? expiryDate;
-  int? id;
+  String? id;
   String? lotName;
-  int? putawayQty;
+  String? putawayQty;
   AsnServiceV1AsnQcStatus? qcStatus;
-  int? receivedQty;
+  String? receivedQty;
   String? remark;
   String? skuCode;
 
@@ -2554,14 +2602,14 @@ class AsnServiceV1AsnLine {
 
   factory AsnServiceV1AsnLine.fromJson(Map<String, dynamic> json) {
     return AsnServiceV1AsnLine(
-      asnId: json['asnId'] != null ? int.parse(json['asnId'].toString()) : null,
-      expectedQty: json['expectedQty'] != null ? int.parse(json['expectedQty'].toString()) : null,
+      asnId: json['asnId'] != null ? json['asnId'].toString() : null,
+      expectedQty: json['expectedQty'] != null ? json['expectedQty'].toString() : null,
       expiryDate: json['expiryDate'] as String?,
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
       lotName: json['lotName'] as String?,
-      putawayQty: json['putawayQty'] != null ? int.parse(json['putawayQty'].toString()) : null,
+      putawayQty: json['putawayQty'] != null ? json['putawayQty'].toString() : null,
       qcStatus: json['qcStatus'] != null ? AsnServiceV1AsnQcStatus.fromString(json['qcStatus'] as String) : null,
-      receivedQty: json['receivedQty'] != null ? int.parse(json['receivedQty'].toString()) : null,
+      receivedQty: json['receivedQty'] != null ? json['receivedQty'].toString() : null,
       remark: json['remark'] as String?,
       skuCode: json['skuCode'] as String?,
     );
@@ -2569,14 +2617,14 @@ class AsnServiceV1AsnLine {
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (asnId != null) json['asnId'] = asnId.toString();
-    if (expectedQty != null) json['expectedQty'] = expectedQty.toString();
+    if (asnId != null) json['asnId'] = asnId;
+    if (expectedQty != null) json['expectedQty'] = expectedQty;
     if (expiryDate != null) json['expiryDate'] = expiryDate;
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     if (lotName != null) json['lotName'] = lotName;
-    if (putawayQty != null) json['putawayQty'] = putawayQty.toString();
+    if (putawayQty != null) json['putawayQty'] = putawayQty;
     if (qcStatus != null) json['qcStatus'] = qcStatus!.value;
-    if (receivedQty != null) json['receivedQty'] = receivedQty.toString();
+    if (receivedQty != null) json['receivedQty'] = receivedQty;
     if (remark != null) json['remark'] = remark;
     if (skuCode != null) json['skuCode'] = skuCode;
     return json;
@@ -2619,14 +2667,14 @@ class AsnServiceV1AsnLine {
   ]);
 
   AsnServiceV1AsnLine copyWith({
-    int? asnId,
-    int? expectedQty,
+    String? asnId,
+    String? expectedQty,
     String? expiryDate,
-    int? id,
+    String? id,
     String? lotName,
-    int? putawayQty,
+    String? putawayQty,
     AsnServiceV1AsnQcStatus? qcStatus,
-    int? receivedQty,
+    String? receivedQty,
     String? remark,
     String? skuCode,
   }) {
@@ -2655,12 +2703,12 @@ class AsnServiceV1AsnLine {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: asnId
     final f2 = asnId;
     if (f2 != null) {
-      w.writeInt64(2, f2);
+      w.writeInt64(2, int.parse(f2));
     }
     // field 3: skuCode
     final f3 = skuCode;
@@ -2670,17 +2718,17 @@ class AsnServiceV1AsnLine {
     // field 4: expectedQty
     final f4 = expectedQty;
     if (f4 != null) {
-      w.writeInt64(4, f4);
+      w.writeInt64(4, int.parse(f4));
     }
     // field 5: receivedQty
     final f5 = receivedQty;
     if (f5 != null) {
-      w.writeInt64(5, f5);
+      w.writeInt64(5, int.parse(f5));
     }
     // field 6: putawayQty
     final f6 = putawayQty;
     if (f6 != null) {
-      w.writeInt64(6, f6);
+      w.writeInt64(6, int.parse(f6));
     }
     // field 7: qcStatus
     final f7 = qcStatus;
@@ -2714,12 +2762,12 @@ class AsnServiceV1AsnLine {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         // field 2: asnId
         case 2: {
-          m.asnId = r.readInt64();
+          m.asnId = r.readInt64().toString();
           break;
         }
         // field 3: skuCode
@@ -2729,17 +2777,17 @@ class AsnServiceV1AsnLine {
         }
         // field 4: expectedQty
         case 4: {
-          m.expectedQty = r.readInt64();
+          m.expectedQty = r.readInt64().toString();
           break;
         }
         // field 5: receivedQty
         case 5: {
-          m.receivedQty = r.readInt64();
+          m.receivedQty = r.readInt64().toString();
           break;
         }
         // field 6: putawayQty
         case 6: {
-          m.putawayQty = r.readInt64();
+          m.putawayQty = r.readInt64().toString();
           break;
         }
         // field 7: qcStatus
@@ -2875,7 +2923,7 @@ class AsnServiceV1GetAsnByNumberRequest {
 }
 
 class AsnServiceV1GetAsnRequest {
-  int? id;
+  String? id;
 
   AsnServiceV1GetAsnRequest({
     this.id,
@@ -2883,13 +2931,13 @@ class AsnServiceV1GetAsnRequest {
 
   factory AsnServiceV1GetAsnRequest.fromJson(Map<String, dynamic> json) {
     return AsnServiceV1GetAsnRequest(
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     return json;
   }
 
@@ -2912,7 +2960,7 @@ class AsnServiceV1GetAsnRequest {
   ]);
 
   AsnServiceV1GetAsnRequest copyWith({
-    int? id,
+    String? id,
   }) {
     return AsnServiceV1GetAsnRequest(
       id: id ?? this.id,
@@ -2930,7 +2978,7 @@ class AsnServiceV1GetAsnRequest {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
   }
 
@@ -2944,7 +2992,7 @@ class AsnServiceV1GetAsnRequest {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         default: {
@@ -2959,7 +3007,7 @@ class AsnServiceV1GetAsnRequest {
 
 /// 收货请求：按明细收货（数量为本次增量）
 class AsnServiceV1ReceiveAsnRequest {
-  int? asnId;
+  String? asnId;
   List<AsnServiceV1ReceiveAsnLine>? lines;
 
   AsnServiceV1ReceiveAsnRequest({
@@ -2969,14 +3017,14 @@ class AsnServiceV1ReceiveAsnRequest {
 
   factory AsnServiceV1ReceiveAsnRequest.fromJson(Map<String, dynamic> json) {
     return AsnServiceV1ReceiveAsnRequest(
-      asnId: json['asnId'] != null ? int.parse(json['asnId'].toString()) : null,
+      asnId: json['asnId'] != null ? json['asnId'].toString() : null,
       lines: (json['lines'] as List<dynamic>?)?.map((e) => AsnServiceV1ReceiveAsnLine.fromJson(e as Map<String, dynamic>)).toList(),
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (asnId != null) json['asnId'] = asnId.toString();
+    if (asnId != null) json['asnId'] = asnId;
     if (lines != null) json['lines'] = lines!.map((e) => e.toJson()).toList();
     return json;
   }
@@ -3002,7 +3050,7 @@ class AsnServiceV1ReceiveAsnRequest {
   ]);
 
   AsnServiceV1ReceiveAsnRequest copyWith({
-    int? asnId,
+    String? asnId,
     List<AsnServiceV1ReceiveAsnLine>? lines,
   }) {
     return AsnServiceV1ReceiveAsnRequest(
@@ -3022,7 +3070,7 @@ class AsnServiceV1ReceiveAsnRequest {
     // field 1: asnId
     final f1 = asnId;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: lines
     final f2 = lines;
@@ -3041,7 +3089,7 @@ class AsnServiceV1ReceiveAsnRequest {
       switch (r.fieldNumber) {
         // field 1: asnId
         case 1: {
-          m.asnId = r.readInt64();
+          m.asnId = r.readInt64().toString();
           break;
         }
         // field 2: lines
@@ -3061,11 +3109,11 @@ class AsnServiceV1ReceiveAsnRequest {
 
 /// 收货明细（本次增量）
 class AsnServiceV1ReceiveAsnLine {
-  int? asnLineId;
+  String? asnLineId;
   String? expiryDate;
   String? lotName;
   AsnServiceV1AsnQcStatus? qcStatus;
-  int? quantity;
+  String? quantity;
 
   AsnServiceV1ReceiveAsnLine({
     this.asnLineId,
@@ -3077,21 +3125,21 @@ class AsnServiceV1ReceiveAsnLine {
 
   factory AsnServiceV1ReceiveAsnLine.fromJson(Map<String, dynamic> json) {
     return AsnServiceV1ReceiveAsnLine(
-      asnLineId: json['asnLineId'] != null ? int.parse(json['asnLineId'].toString()) : null,
+      asnLineId: json['asnLineId'] != null ? json['asnLineId'].toString() : null,
       expiryDate: json['expiryDate'] as String?,
       lotName: json['lotName'] as String?,
       qcStatus: json['qcStatus'] != null ? AsnServiceV1AsnQcStatus.fromString(json['qcStatus'] as String) : null,
-      quantity: json['quantity'] != null ? int.parse(json['quantity'].toString()) : null,
+      quantity: json['quantity'] != null ? json['quantity'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (asnLineId != null) json['asnLineId'] = asnLineId.toString();
+    if (asnLineId != null) json['asnLineId'] = asnLineId;
     if (expiryDate != null) json['expiryDate'] = expiryDate;
     if (lotName != null) json['lotName'] = lotName;
     if (qcStatus != null) json['qcStatus'] = qcStatus!.value;
-    if (quantity != null) json['quantity'] = quantity.toString();
+    if (quantity != null) json['quantity'] = quantity;
     return json;
   }
 
@@ -3122,11 +3170,11 @@ class AsnServiceV1ReceiveAsnLine {
   ]);
 
   AsnServiceV1ReceiveAsnLine copyWith({
-    int? asnLineId,
+    String? asnLineId,
     String? expiryDate,
     String? lotName,
     AsnServiceV1AsnQcStatus? qcStatus,
-    int? quantity,
+    String? quantity,
   }) {
     return AsnServiceV1ReceiveAsnLine(
       asnLineId: asnLineId ?? this.asnLineId,
@@ -3148,12 +3196,12 @@ class AsnServiceV1ReceiveAsnLine {
     // field 1: asnLineId
     final f1 = asnLineId;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: quantity
     final f2 = quantity;
     if (f2 != null) {
-      w.writeInt64(2, f2);
+      w.writeInt64(2, int.parse(f2));
     }
     // field 3: qcStatus
     final f3 = qcStatus;
@@ -3182,12 +3230,12 @@ class AsnServiceV1ReceiveAsnLine {
       switch (r.fieldNumber) {
         // field 1: asnLineId
         case 1: {
-          m.asnLineId = r.readInt64();
+          m.asnLineId = r.readInt64().toString();
           break;
         }
         // field 2: quantity
         case 2: {
-          m.quantity = r.readInt64();
+          m.quantity = r.readInt64().toString();
           break;
         }
         // field 3: qcStatus
@@ -3216,7 +3264,7 @@ class AsnServiceV1ReceiveAsnLine {
 }
 
 class AsnServiceV1ReceiveAsnResponse {
-  int? pickingId;
+  String? pickingId;
 
   AsnServiceV1ReceiveAsnResponse({
     this.pickingId,
@@ -3224,13 +3272,13 @@ class AsnServiceV1ReceiveAsnResponse {
 
   factory AsnServiceV1ReceiveAsnResponse.fromJson(Map<String, dynamic> json) {
     return AsnServiceV1ReceiveAsnResponse(
-      pickingId: json['pickingId'] != null ? int.parse(json['pickingId'].toString()) : null,
+      pickingId: json['pickingId'] != null ? json['pickingId'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (pickingId != null) json['pickingId'] = pickingId.toString();
+    if (pickingId != null) json['pickingId'] = pickingId;
     return json;
   }
 
@@ -3253,7 +3301,7 @@ class AsnServiceV1ReceiveAsnResponse {
   ]);
 
   AsnServiceV1ReceiveAsnResponse copyWith({
-    int? pickingId,
+    String? pickingId,
   }) {
     return AsnServiceV1ReceiveAsnResponse(
       pickingId: pickingId ?? this.pickingId,
@@ -3271,7 +3319,7 @@ class AsnServiceV1ReceiveAsnResponse {
     // field 1: pickingId
     final f1 = pickingId;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
   }
 
@@ -3285,7 +3333,7 @@ class AsnServiceV1ReceiveAsnResponse {
       switch (r.fieldNumber) {
         // field 1: pickingId
         case 1: {
-          m.pickingId = r.readInt64();
+          m.pickingId = r.readInt64().toString();
           break;
         }
         default: {
@@ -3300,7 +3348,7 @@ class AsnServiceV1ReceiveAsnResponse {
 
 /// 上架请求：质检通过的在库数量 → 目标库位
 class AsnServiceV1PutawayAsnRequest {
-  int? asnId;
+  String? asnId;
   List<AsnServiceV1PutawayAsnLine>? lines;
 
   AsnServiceV1PutawayAsnRequest({
@@ -3310,14 +3358,14 @@ class AsnServiceV1PutawayAsnRequest {
 
   factory AsnServiceV1PutawayAsnRequest.fromJson(Map<String, dynamic> json) {
     return AsnServiceV1PutawayAsnRequest(
-      asnId: json['asnId'] != null ? int.parse(json['asnId'].toString()) : null,
+      asnId: json['asnId'] != null ? json['asnId'].toString() : null,
       lines: (json['lines'] as List<dynamic>?)?.map((e) => AsnServiceV1PutawayAsnLine.fromJson(e as Map<String, dynamic>)).toList(),
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (asnId != null) json['asnId'] = asnId.toString();
+    if (asnId != null) json['asnId'] = asnId;
     if (lines != null) json['lines'] = lines!.map((e) => e.toJson()).toList();
     return json;
   }
@@ -3343,7 +3391,7 @@ class AsnServiceV1PutawayAsnRequest {
   ]);
 
   AsnServiceV1PutawayAsnRequest copyWith({
-    int? asnId,
+    String? asnId,
     List<AsnServiceV1PutawayAsnLine>? lines,
   }) {
     return AsnServiceV1PutawayAsnRequest(
@@ -3363,7 +3411,7 @@ class AsnServiceV1PutawayAsnRequest {
     // field 1: asnId
     final f1 = asnId;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: lines
     final f2 = lines;
@@ -3382,7 +3430,7 @@ class AsnServiceV1PutawayAsnRequest {
       switch (r.fieldNumber) {
         // field 1: asnId
         case 1: {
-          m.asnId = r.readInt64();
+          m.asnId = r.readInt64().toString();
           break;
         }
         // field 2: lines
@@ -3402,9 +3450,9 @@ class AsnServiceV1PutawayAsnRequest {
 
 /// 上架明细
 class AsnServiceV1PutawayAsnLine {
-  int? asnLineId;
-  int? quantity;
-  int? targetLocationId;
+  String? asnLineId;
+  String? quantity;
+  String? targetLocationId;
 
   AsnServiceV1PutawayAsnLine({
     this.asnLineId,
@@ -3414,17 +3462,17 @@ class AsnServiceV1PutawayAsnLine {
 
   factory AsnServiceV1PutawayAsnLine.fromJson(Map<String, dynamic> json) {
     return AsnServiceV1PutawayAsnLine(
-      asnLineId: json['asnLineId'] != null ? int.parse(json['asnLineId'].toString()) : null,
-      quantity: json['quantity'] != null ? int.parse(json['quantity'].toString()) : null,
-      targetLocationId: json['targetLocationId'] != null ? int.parse(json['targetLocationId'].toString()) : null,
+      asnLineId: json['asnLineId'] != null ? json['asnLineId'].toString() : null,
+      quantity: json['quantity'] != null ? json['quantity'].toString() : null,
+      targetLocationId: json['targetLocationId'] != null ? json['targetLocationId'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (asnLineId != null) json['asnLineId'] = asnLineId.toString();
-    if (quantity != null) json['quantity'] = quantity.toString();
-    if (targetLocationId != null) json['targetLocationId'] = targetLocationId.toString();
+    if (asnLineId != null) json['asnLineId'] = asnLineId;
+    if (quantity != null) json['quantity'] = quantity;
+    if (targetLocationId != null) json['targetLocationId'] = targetLocationId;
     return json;
   }
 
@@ -3451,9 +3499,9 @@ class AsnServiceV1PutawayAsnLine {
   ]);
 
   AsnServiceV1PutawayAsnLine copyWith({
-    int? asnLineId,
-    int? quantity,
-    int? targetLocationId,
+    String? asnLineId,
+    String? quantity,
+    String? targetLocationId,
   }) {
     return AsnServiceV1PutawayAsnLine(
       asnLineId: asnLineId ?? this.asnLineId,
@@ -3473,17 +3521,17 @@ class AsnServiceV1PutawayAsnLine {
     // field 1: asnLineId
     final f1 = asnLineId;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: quantity
     final f2 = quantity;
     if (f2 != null) {
-      w.writeInt64(2, f2);
+      w.writeInt64(2, int.parse(f2));
     }
     // field 3: targetLocationId
     final f3 = targetLocationId;
     if (f3 != null) {
-      w.writeInt64(3, f3);
+      w.writeInt64(3, int.parse(f3));
     }
   }
 
@@ -3497,17 +3545,17 @@ class AsnServiceV1PutawayAsnLine {
       switch (r.fieldNumber) {
         // field 1: asnLineId
         case 1: {
-          m.asnLineId = r.readInt64();
+          m.asnLineId = r.readInt64().toString();
           break;
         }
         // field 2: quantity
         case 2: {
-          m.quantity = r.readInt64();
+          m.quantity = r.readInt64().toString();
           break;
         }
         // field 3: targetLocationId
         case 3: {
-          m.targetLocationId = r.readInt64();
+          m.targetLocationId = r.readInt64().toString();
           break;
         }
         default: {
@@ -3521,7 +3569,7 @@ class AsnServiceV1PutawayAsnLine {
 }
 
 class AsnServiceV1PutawayAsnResponse {
-  int? pickingId;
+  String? pickingId;
 
   AsnServiceV1PutawayAsnResponse({
     this.pickingId,
@@ -3529,13 +3577,13 @@ class AsnServiceV1PutawayAsnResponse {
 
   factory AsnServiceV1PutawayAsnResponse.fromJson(Map<String, dynamic> json) {
     return AsnServiceV1PutawayAsnResponse(
-      pickingId: json['pickingId'] != null ? int.parse(json['pickingId'].toString()) : null,
+      pickingId: json['pickingId'] != null ? json['pickingId'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (pickingId != null) json['pickingId'] = pickingId.toString();
+    if (pickingId != null) json['pickingId'] = pickingId;
     return json;
   }
 
@@ -3558,7 +3606,7 @@ class AsnServiceV1PutawayAsnResponse {
   ]);
 
   AsnServiceV1PutawayAsnResponse copyWith({
-    int? pickingId,
+    String? pickingId,
   }) {
     return AsnServiceV1PutawayAsnResponse(
       pickingId: pickingId ?? this.pickingId,
@@ -3576,7 +3624,7 @@ class AsnServiceV1PutawayAsnResponse {
     // field 1: pickingId
     final f1 = pickingId;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
   }
 
@@ -3590,7 +3638,256 @@ class AsnServiceV1PutawayAsnResponse {
       switch (r.fieldNumber) {
         // field 1: pickingId
         case 1: {
-          m.pickingId = r.readInt64();
+          m.pickingId = r.readInt64().toString();
+          break;
+        }
+        default: {
+          r.skip();
+        }
+      }
+    }
+    return m;
+  }
+
+}
+
+class AsnServiceV1AnnounceAsnRequest {
+  String? id;
+
+  AsnServiceV1AnnounceAsnRequest({
+    this.id,
+  });
+
+  factory AsnServiceV1AnnounceAsnRequest.fromJson(Map<String, dynamic> json) {
+    return AsnServiceV1AnnounceAsnRequest(
+      id: json['id'] != null ? json['id'].toString() : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    final json = <String, dynamic>{};
+    if (id != null) json['id'] = id;
+    return json;
+  }
+
+  @override
+  String toString() {
+    return 'AsnServiceV1AnnounceAsnRequest(id: $id)';
+  }
+
+  @override
+  bool operator ==(Object other) =>
+    identical(this, other) ||
+    other is AsnServiceV1AnnounceAsnRequest &&
+      runtimeType == other.runtimeType
+      && id == other.id
+    ;
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+  ]);
+
+  AsnServiceV1AnnounceAsnRequest copyWith({
+    String? id,
+  }) {
+    return AsnServiceV1AnnounceAsnRequest(
+      id: id ?? this.id,
+    );
+  }
+
+  /// 二进制 proto 编码（MQTT 等二进制传输用；字段按编号升序写出）
+  Uint8List writeToBuffer() {
+    final w = ProtoWireWriter();
+    _writeTo(w);
+    return w.toBuffer();
+  }
+
+  void _writeTo(ProtoWireWriter w) {
+    // field 1: id
+    final f1 = id;
+    if (f1 != null) {
+      w.writeInt64(1, int.parse(f1));
+    }
+  }
+
+  factory AsnServiceV1AnnounceAsnRequest.fromBuffer(List<int> bytes) {
+    return AsnServiceV1AnnounceAsnRequest._readFrom(ProtoWireReader(bytes));
+  }
+
+  static AsnServiceV1AnnounceAsnRequest _readFrom(ProtoWireReader r) {
+    final m = AsnServiceV1AnnounceAsnRequest();
+    while (r.next()) {
+      switch (r.fieldNumber) {
+        // field 1: id
+        case 1: {
+          m.id = r.readInt64().toString();
+          break;
+        }
+        default: {
+          r.skip();
+        }
+      }
+    }
+    return m;
+  }
+
+}
+
+class AsnServiceV1CancelAsnRequest {
+  String? id;
+
+  AsnServiceV1CancelAsnRequest({
+    this.id,
+  });
+
+  factory AsnServiceV1CancelAsnRequest.fromJson(Map<String, dynamic> json) {
+    return AsnServiceV1CancelAsnRequest(
+      id: json['id'] != null ? json['id'].toString() : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    final json = <String, dynamic>{};
+    if (id != null) json['id'] = id;
+    return json;
+  }
+
+  @override
+  String toString() {
+    return 'AsnServiceV1CancelAsnRequest(id: $id)';
+  }
+
+  @override
+  bool operator ==(Object other) =>
+    identical(this, other) ||
+    other is AsnServiceV1CancelAsnRequest &&
+      runtimeType == other.runtimeType
+      && id == other.id
+    ;
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+  ]);
+
+  AsnServiceV1CancelAsnRequest copyWith({
+    String? id,
+  }) {
+    return AsnServiceV1CancelAsnRequest(
+      id: id ?? this.id,
+    );
+  }
+
+  /// 二进制 proto 编码（MQTT 等二进制传输用；字段按编号升序写出）
+  Uint8List writeToBuffer() {
+    final w = ProtoWireWriter();
+    _writeTo(w);
+    return w.toBuffer();
+  }
+
+  void _writeTo(ProtoWireWriter w) {
+    // field 1: id
+    final f1 = id;
+    if (f1 != null) {
+      w.writeInt64(1, int.parse(f1));
+    }
+  }
+
+  factory AsnServiceV1CancelAsnRequest.fromBuffer(List<int> bytes) {
+    return AsnServiceV1CancelAsnRequest._readFrom(ProtoWireReader(bytes));
+  }
+
+  static AsnServiceV1CancelAsnRequest _readFrom(ProtoWireReader r) {
+    final m = AsnServiceV1CancelAsnRequest();
+    while (r.next()) {
+      switch (r.fieldNumber) {
+        // field 1: id
+        case 1: {
+          m.id = r.readInt64().toString();
+          break;
+        }
+        default: {
+          r.skip();
+        }
+      }
+    }
+    return m;
+  }
+
+}
+
+class AsnServiceV1CloseAsnRequest {
+  String? id;
+
+  AsnServiceV1CloseAsnRequest({
+    this.id,
+  });
+
+  factory AsnServiceV1CloseAsnRequest.fromJson(Map<String, dynamic> json) {
+    return AsnServiceV1CloseAsnRequest(
+      id: json['id'] != null ? json['id'].toString() : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    final json = <String, dynamic>{};
+    if (id != null) json['id'] = id;
+    return json;
+  }
+
+  @override
+  String toString() {
+    return 'AsnServiceV1CloseAsnRequest(id: $id)';
+  }
+
+  @override
+  bool operator ==(Object other) =>
+    identical(this, other) ||
+    other is AsnServiceV1CloseAsnRequest &&
+      runtimeType == other.runtimeType
+      && id == other.id
+    ;
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+  ]);
+
+  AsnServiceV1CloseAsnRequest copyWith({
+    String? id,
+  }) {
+    return AsnServiceV1CloseAsnRequest(
+      id: id ?? this.id,
+    );
+  }
+
+  /// 二进制 proto 编码（MQTT 等二进制传输用；字段按编号升序写出）
+  Uint8List writeToBuffer() {
+    final w = ProtoWireWriter();
+    _writeTo(w);
+    return w.toBuffer();
+  }
+
+  void _writeTo(ProtoWireWriter w) {
+    // field 1: id
+    final f1 = id;
+    if (f1 != null) {
+      w.writeInt64(1, int.parse(f1));
+    }
+  }
+
+  factory AsnServiceV1CloseAsnRequest.fromBuffer(List<int> bytes) {
+    return AsnServiceV1CloseAsnRequest._readFrom(ProtoWireReader(bytes));
+  }
+
+  static AsnServiceV1CloseAsnRequest _readFrom(ProtoWireReader r) {
+    final m = AsnServiceV1CloseAsnRequest();
+    while (r.next()) {
+      switch (r.fieldNumber) {
+        // field 1: id
+        case 1: {
+          m.id = r.readInt64().toString();
           break;
         }
         default: {
@@ -3661,7 +3958,7 @@ class AuthenticationServiceV1LoginRequest {
   String? refresh_token;
   String? scope;
   String? tenant_code;
-  int? user_id;
+  String? user_id;
   String? username;
 
   AuthenticationServiceV1LoginRequest({
@@ -3699,7 +3996,7 @@ class AuthenticationServiceV1LoginRequest {
       refresh_token: json['refresh_token'] as String?,
       scope: json['scope'] as String?,
       tenant_code: json['tenant_code'] as String?,
-      user_id: json['user_id'] != null ? int.parse(json['user_id'].toString()) : null,
+      user_id: json['user_id'] != null ? json['user_id'].toString() : null,
       username: json['username'] as String?,
     );
   }
@@ -3720,7 +4017,7 @@ class AuthenticationServiceV1LoginRequest {
     if (refresh_token != null) json['refresh_token'] = refresh_token;
     if (scope != null) json['scope'] = scope;
     if (tenant_code != null) json['tenant_code'] = tenant_code;
-    if (user_id != null) json['user_id'] = user_id.toString();
+    if (user_id != null) json['user_id'] = user_id;
     if (username != null) json['username'] = username;
     return json;
   }
@@ -3788,7 +4085,7 @@ class AuthenticationServiceV1LoginRequest {
     String? refresh_token,
     String? scope,
     String? tenant_code,
-    int? user_id,
+    String? user_id,
     String? username,
   }) {
     return AuthenticationServiceV1LoginRequest(
@@ -3847,7 +4144,7 @@ class AuthenticationServiceV1LoginRequest {
     // field 6: user_id
     final f6 = user_id;
     if (f6 != null) {
-      w.writeInt64(6, f6);
+      w.writeInt64(6, int.parse(f6));
     }
     // field 10: username
     final f10 = username;
@@ -3936,7 +4233,7 @@ class AuthenticationServiceV1LoginRequest {
         }
         // field 6: user_id
         case 6: {
-          m.user_id = r.readInt64();
+          m.user_id = r.readInt64().toString();
           break;
         }
         // field 10: username
@@ -4041,9 +4338,9 @@ enum AuthenticationServiceV1ClientType {
 /// 用户登录 - 回应
 class AuthenticationServiceV1LoginResponse {
   String? access_token;
-  int? expires_in;
+  String? expires_in;
   String? id_token;
-  int? refresh_expires_in;
+  String? refresh_expires_in;
   String? refresh_token;
   String? scope;
   AuthenticationServiceV1TokenType? token_type;
@@ -4061,9 +4358,9 @@ class AuthenticationServiceV1LoginResponse {
   factory AuthenticationServiceV1LoginResponse.fromJson(Map<String, dynamic> json) {
     return AuthenticationServiceV1LoginResponse(
       access_token: json['access_token'] as String?,
-      expires_in: json['expires_in'] != null ? int.parse(json['expires_in'].toString()) : null,
+      expires_in: json['expires_in'] != null ? json['expires_in'].toString() : null,
       id_token: json['id_token'] as String?,
-      refresh_expires_in: json['refresh_expires_in'] != null ? int.parse(json['refresh_expires_in'].toString()) : null,
+      refresh_expires_in: json['refresh_expires_in'] != null ? json['refresh_expires_in'].toString() : null,
       refresh_token: json['refresh_token'] as String?,
       scope: json['scope'] as String?,
       token_type: json['token_type'] != null ? AuthenticationServiceV1TokenType.fromString(json['token_type'] as String) : null,
@@ -4073,9 +4370,9 @@ class AuthenticationServiceV1LoginResponse {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (access_token != null) json['access_token'] = access_token;
-    if (expires_in != null) json['expires_in'] = expires_in.toString();
+    if (expires_in != null) json['expires_in'] = expires_in;
     if (id_token != null) json['id_token'] = id_token;
-    if (refresh_expires_in != null) json['refresh_expires_in'] = refresh_expires_in.toString();
+    if (refresh_expires_in != null) json['refresh_expires_in'] = refresh_expires_in;
     if (refresh_token != null) json['refresh_token'] = refresh_token;
     if (scope != null) json['scope'] = scope;
     if (token_type != null) json['token_type'] = token_type!.value;
@@ -4114,9 +4411,9 @@ class AuthenticationServiceV1LoginResponse {
 
   AuthenticationServiceV1LoginResponse copyWith({
     String? access_token,
-    int? expires_in,
+    String? expires_in,
     String? id_token,
-    int? refresh_expires_in,
+    String? refresh_expires_in,
     String? refresh_token,
     String? scope,
     AuthenticationServiceV1TokenType? token_type,
@@ -4153,7 +4450,7 @@ class AuthenticationServiceV1LoginResponse {
     // field 3: expires_in
     final f3 = expires_in;
     if (f3 != null) {
-      w.writeInt64(3, f3);
+      w.writeInt64(3, int.parse(f3));
     }
     // field 4: refresh_token
     final f4 = refresh_token;
@@ -4168,7 +4465,7 @@ class AuthenticationServiceV1LoginResponse {
     // field 6: refresh_expires_in
     final f6 = refresh_expires_in;
     if (f6 != null) {
-      w.writeInt64(6, f6);
+      w.writeInt64(6, int.parse(f6));
     }
     // field 7: id_token
     final f7 = id_token;
@@ -4197,7 +4494,7 @@ class AuthenticationServiceV1LoginResponse {
         }
         // field 3: expires_in
         case 3: {
-          m.expires_in = r.readInt64();
+          m.expires_in = r.readInt64().toString();
           break;
         }
         // field 4: refresh_token
@@ -4212,7 +4509,7 @@ class AuthenticationServiceV1LoginResponse {
         }
         // field 6: refresh_expires_in
         case 6: {
-          m.refresh_expires_in = r.readInt64();
+          m.refresh_expires_in = r.readInt64().toString();
           break;
         }
         // field 7: id_token
@@ -4464,21 +4761,21 @@ class DictServiceV1ListDictEntryByTypeCodeResponse {
 /// 字典项
 class DictServiceV1DictEntry {
   String? createdAt;
-  int? createdBy;
+  String? createdBy;
   DictServiceV1DictEntryI18n? currentI18n;
   String? deletedAt;
-  int? deletedBy;
+  String? deletedBy;
   String? entryValue;
   Map<String, DictServiceV1DictEntryI18n>? i18n;
-  int? id;
+  String? id;
   bool? isEnabled;
   int? numericValue;
   int? sortOrder;
-  int? tenantId;
+  String? tenantId;
   String? tenantName;
-  int? typeId;
+  String? typeId;
   String? updatedAt;
-  int? updatedBy;
+  String? updatedBy;
 
   DictServiceV1DictEntry({
     this.createdAt,
@@ -4502,42 +4799,42 @@ class DictServiceV1DictEntry {
   factory DictServiceV1DictEntry.fromJson(Map<String, dynamic> json) {
     return DictServiceV1DictEntry(
       createdAt: json['createdAt'] as String?,
-      createdBy: json['createdBy'] != null ? int.parse(json['createdBy'].toString()) : null,
+      createdBy: json['createdBy'] != null ? json['createdBy'].toString() : null,
       currentI18n: json['currentI18n'] != null ? DictServiceV1DictEntryI18n.fromJson(json['currentI18n'] as Map<String, dynamic>) : null,
       deletedAt: json['deletedAt'] as String?,
-      deletedBy: json['deletedBy'] != null ? int.parse(json['deletedBy'].toString()) : null,
+      deletedBy: json['deletedBy'] != null ? json['deletedBy'].toString() : null,
       entryValue: json['entryValue'] as String?,
       i18n: (json['i18n'] as Map<String, dynamic>?)?.map((k, v) => MapEntry(k, DictServiceV1DictEntryI18n.fromJson(v as Map<String, dynamic>))),
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
       isEnabled: json['isEnabled'] as bool?,
       numericValue: json['numericValue'] as int?,
       sortOrder: json['sortOrder'] as int?,
-      tenantId: json['tenantId'] != null ? int.parse(json['tenantId'].toString()) : null,
+      tenantId: json['tenantId'] != null ? json['tenantId'].toString() : null,
       tenantName: json['tenantName'] as String?,
-      typeId: json['typeId'] != null ? int.parse(json['typeId'].toString()) : null,
+      typeId: json['typeId'] != null ? json['typeId'].toString() : null,
       updatedAt: json['updatedAt'] as String?,
-      updatedBy: json['updatedBy'] != null ? int.parse(json['updatedBy'].toString()) : null,
+      updatedBy: json['updatedBy'] != null ? json['updatedBy'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (createdAt != null) json['createdAt'] = createdAt;
-    if (createdBy != null) json['createdBy'] = createdBy.toString();
+    if (createdBy != null) json['createdBy'] = createdBy;
     if (currentI18n != null) json['currentI18n'] = currentI18n!.toJson();
     if (deletedAt != null) json['deletedAt'] = deletedAt;
-    if (deletedBy != null) json['deletedBy'] = deletedBy.toString();
+    if (deletedBy != null) json['deletedBy'] = deletedBy;
     if (entryValue != null) json['entryValue'] = entryValue;
     if (i18n != null) json['i18n'] = i18n!.map((k, v) => MapEntry(k, v.toJson()));
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     if (isEnabled != null) json['isEnabled'] = isEnabled;
     if (numericValue != null) json['numericValue'] = numericValue;
     if (sortOrder != null) json['sortOrder'] = sortOrder;
-    if (tenantId != null) json['tenantId'] = tenantId.toString();
+    if (tenantId != null) json['tenantId'] = tenantId;
     if (tenantName != null) json['tenantName'] = tenantName;
-    if (typeId != null) json['typeId'] = typeId.toString();
+    if (typeId != null) json['typeId'] = typeId;
     if (updatedAt != null) json['updatedAt'] = updatedAt;
-    if (updatedBy != null) json['updatedBy'] = updatedBy.toString();
+    if (updatedBy != null) json['updatedBy'] = updatedBy;
     return json;
   }
 
@@ -4591,21 +4888,21 @@ class DictServiceV1DictEntry {
 
   DictServiceV1DictEntry copyWith({
     String? createdAt,
-    int? createdBy,
+    String? createdBy,
     DictServiceV1DictEntryI18n? currentI18n,
     String? deletedAt,
-    int? deletedBy,
+    String? deletedBy,
     String? entryValue,
     Map<String, DictServiceV1DictEntryI18n>? i18n,
-    int? id,
+    String? id,
     bool? isEnabled,
     int? numericValue,
     int? sortOrder,
-    int? tenantId,
+    String? tenantId,
     String? tenantName,
-    int? typeId,
+    String? typeId,
     String? updatedAt,
-    int? updatedBy,
+    String? updatedBy,
   }) {
     return DictServiceV1DictEntry(
       createdAt: createdAt ?? this.createdAt,
@@ -4638,12 +4935,12 @@ class DictServiceV1DictEntry {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: typeId
     final f2 = typeId;
     if (f2 != null) {
-      w.writeInt64(2, f2);
+      w.writeInt64(2, int.parse(f2));
     }
     // field 3: entryValue
     final f3 = entryValue;
@@ -4683,7 +4980,7 @@ class DictServiceV1DictEntry {
     // field 50: tenantId
     final f50 = tenantId;
     if (f50 != null) {
-      w.writeInt64(50, f50);
+      w.writeInt64(50, int.parse(f50));
     }
     // field 51: tenantName
     final f51 = tenantName;
@@ -4693,17 +4990,17 @@ class DictServiceV1DictEntry {
     // field 100: createdBy
     final f100 = createdBy;
     if (f100 != null) {
-      w.writeInt64(100, f100);
+      w.writeInt64(100, int.parse(f100));
     }
     // field 101: updatedBy
     final f101 = updatedBy;
     if (f101 != null) {
-      w.writeInt64(101, f101);
+      w.writeInt64(101, int.parse(f101));
     }
     // field 102: deletedBy
     final f102 = deletedBy;
     if (f102 != null) {
-      w.writeInt64(102, f102);
+      w.writeInt64(102, int.parse(f102));
     }
     // field 200: createdAt
     final f200 = createdAt;
@@ -4732,12 +5029,12 @@ class DictServiceV1DictEntry {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         // field 2: typeId
         case 2: {
-          m.typeId = r.readInt64();
+          m.typeId = r.readInt64().toString();
           break;
         }
         // field 3: entryValue
@@ -4790,7 +5087,7 @@ class DictServiceV1DictEntry {
         }
         // field 50: tenantId
         case 50: {
-          m.tenantId = r.readInt64();
+          m.tenantId = r.readInt64().toString();
           break;
         }
         // field 51: tenantName
@@ -4800,17 +5097,17 @@ class DictServiceV1DictEntry {
         }
         // field 100: createdBy
         case 100: {
-          m.createdBy = r.readInt64();
+          m.createdBy = r.readInt64().toString();
           break;
         }
         // field 101: updatedBy
         case 101: {
-          m.updatedBy = r.readInt64();
+          m.updatedBy = r.readInt64().toString();
           break;
         }
         // field 102: deletedBy
         case 102: {
-          m.deletedBy = r.readInt64();
+          m.deletedBy = r.readInt64().toString();
           break;
         }
         // field 200: createdAt
@@ -5058,12 +5355,12 @@ class StorageServiceV1DownloadFileRequest {
   String? acceptMime;
   String? disposition;
   String? downloadUrl;
-  int? fileId;
+  String? fileId;
   bool? preferPresignedUrl;
   int? presignExpireSeconds;
-  int? rangeEnd;
+  String? rangeEnd;
   /// 可选的分段下载范围（闭区间 start，开区间 end；为 0/0 表示全量）
-  int? rangeStart;
+  String? rangeStart;
   StorageServiceV1StorageObject? storageObject;
 
   StorageServiceV1DownloadFileRequest({
@@ -5083,11 +5380,11 @@ class StorageServiceV1DownloadFileRequest {
       acceptMime: json['acceptMime'] as String?,
       disposition: json['disposition'] as String?,
       downloadUrl: json['downloadUrl'] as String?,
-      fileId: json['fileId'] != null ? int.parse(json['fileId'].toString()) : null,
+      fileId: json['fileId'] != null ? json['fileId'].toString() : null,
       preferPresignedUrl: json['preferPresignedUrl'] as bool?,
       presignExpireSeconds: json['presignExpireSeconds'] as int?,
-      rangeEnd: json['rangeEnd'] != null ? int.parse(json['rangeEnd'].toString()) : null,
-      rangeStart: json['rangeStart'] != null ? int.parse(json['rangeStart'].toString()) : null,
+      rangeEnd: json['rangeEnd'] != null ? json['rangeEnd'].toString() : null,
+      rangeStart: json['rangeStart'] != null ? json['rangeStart'].toString() : null,
       storageObject: json['storageObject'] != null ? StorageServiceV1StorageObject.fromJson(json['storageObject'] as Map<String, dynamic>) : null,
     );
   }
@@ -5097,11 +5394,11 @@ class StorageServiceV1DownloadFileRequest {
     if (acceptMime != null) json['acceptMime'] = acceptMime;
     if (disposition != null) json['disposition'] = disposition;
     if (downloadUrl != null) json['downloadUrl'] = downloadUrl;
-    if (fileId != null) json['fileId'] = fileId.toString();
+    if (fileId != null) json['fileId'] = fileId;
     if (preferPresignedUrl != null) json['preferPresignedUrl'] = preferPresignedUrl;
     if (presignExpireSeconds != null) json['presignExpireSeconds'] = presignExpireSeconds;
-    if (rangeEnd != null) json['rangeEnd'] = rangeEnd.toString();
-    if (rangeStart != null) json['rangeStart'] = rangeStart.toString();
+    if (rangeEnd != null) json['rangeEnd'] = rangeEnd;
+    if (rangeStart != null) json['rangeStart'] = rangeStart;
     if (storageObject != null) json['storageObject'] = storageObject!.toJson();
     return json;
   }
@@ -5144,11 +5441,11 @@ class StorageServiceV1DownloadFileRequest {
     String? acceptMime,
     String? disposition,
     String? downloadUrl,
-    int? fileId,
+    String? fileId,
     bool? preferPresignedUrl,
     int? presignExpireSeconds,
-    int? rangeEnd,
-    int? rangeStart,
+    String? rangeEnd,
+    String? rangeStart,
     StorageServiceV1StorageObject? storageObject,
   }) {
     return StorageServiceV1DownloadFileRequest(
@@ -5175,7 +5472,7 @@ class StorageServiceV1DownloadFileRequest {
     // field 1: fileId
     final f1 = fileId;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: storageObject
     final f2 = storageObject;
@@ -5190,12 +5487,12 @@ class StorageServiceV1DownloadFileRequest {
     // field 4: rangeStart
     final f4 = rangeStart;
     if (f4 != null) {
-      w.writeInt64(4, f4);
+      w.writeInt64(4, int.parse(f4));
     }
     // field 5: rangeEnd
     final f5 = rangeEnd;
     if (f5 != null) {
-      w.writeInt64(5, f5);
+      w.writeInt64(5, int.parse(f5));
     }
     // field 6: preferPresignedUrl
     final f6 = preferPresignedUrl;
@@ -5229,7 +5526,7 @@ class StorageServiceV1DownloadFileRequest {
       switch (r.fieldNumber) {
         // field 1: fileId
         case 1: {
-          m.fileId = r.readInt64();
+          m.fileId = r.readInt64().toString();
           break;
         }
         // field 2: storageObject
@@ -5244,12 +5541,12 @@ class StorageServiceV1DownloadFileRequest {
         }
         // field 4: rangeStart
         case 4: {
-          m.rangeStart = r.readInt64();
+          m.rangeStart = r.readInt64().toString();
           break;
         }
         // field 5: rangeEnd
         case 5: {
-          m.rangeEnd = r.readInt64();
+          m.rangeEnd = r.readInt64().toString();
           break;
         }
         // field 6: preferPresignedUrl
@@ -5408,7 +5705,7 @@ class StorageServiceV1DownloadFileResponse {
   String? downloadUrl;
   String? file;
   String? mime;
-  int? size;
+  String? size;
   String? sourceFileName;
   String? storagePath;
   String? updatedAt;
@@ -5430,7 +5727,7 @@ class StorageServiceV1DownloadFileResponse {
       downloadUrl: json['downloadUrl'] as String?,
       file: json['file'] as String?,
       mime: json['mime'] as String?,
-      size: json['size'] != null ? int.parse(json['size'].toString()) : null,
+      size: json['size'] != null ? json['size'].toString() : null,
       sourceFileName: json['sourceFileName'] as String?,
       storagePath: json['storagePath'] as String?,
       updatedAt: json['updatedAt'] as String?,
@@ -5443,7 +5740,7 @@ class StorageServiceV1DownloadFileResponse {
     if (downloadUrl != null) json['downloadUrl'] = downloadUrl;
     if (file != null) json['file'] = file;
     if (mime != null) json['mime'] = mime;
-    if (size != null) json['size'] = size.toString();
+    if (size != null) json['size'] = size;
     if (sourceFileName != null) json['sourceFileName'] = sourceFileName;
     if (storagePath != null) json['storagePath'] = storagePath;
     if (updatedAt != null) json['updatedAt'] = updatedAt;
@@ -5487,7 +5784,7 @@ class StorageServiceV1DownloadFileResponse {
     String? downloadUrl,
     String? file,
     String? mime,
-    int? size,
+    String? size,
     String? sourceFileName,
     String? storagePath,
     String? updatedAt,
@@ -5535,7 +5832,7 @@ class StorageServiceV1DownloadFileResponse {
     // field 5: size
     final f5 = size;
     if (f5 != null) {
-      w.writeInt64(5, f5);
+      w.writeInt64(5, int.parse(f5));
     }
     // field 6: checksum
     final f6 = checksum;
@@ -5584,7 +5881,7 @@ class StorageServiceV1DownloadFileResponse {
         }
         // field 5: size
         case 5: {
-          m.size = r.readInt64();
+          m.size = r.readInt64().toString();
           break;
         }
         // field 6: checksum
@@ -5616,11 +5913,11 @@ class StorageServiceV1UploadFileRequest {
   String? file;
   String? mime;
   StorageServiceV1PresignOption? presign;
-  int? size;
+  String? size;
   String? sourceFileName;
   StorageServiceV1StorageObject? storageObject;
-  int? tenantId;
-  int? userId;
+  String? tenantId;
+  String? userId;
 
   StorageServiceV1UploadFileRequest({
     this.file,
@@ -5638,11 +5935,11 @@ class StorageServiceV1UploadFileRequest {
       file: json['file'] as String?,
       mime: json['mime'] as String?,
       presign: json['presign'] != null ? StorageServiceV1PresignOption.fromJson(json['presign'] as Map<String, dynamic>) : null,
-      size: json['size'] != null ? int.parse(json['size'].toString()) : null,
+      size: json['size'] != null ? json['size'].toString() : null,
       sourceFileName: json['sourceFileName'] as String?,
       storageObject: json['storageObject'] != null ? StorageServiceV1StorageObject.fromJson(json['storageObject'] as Map<String, dynamic>) : null,
-      tenantId: json['tenantId'] != null ? int.parse(json['tenantId'].toString()) : null,
-      userId: json['userId'] != null ? int.parse(json['userId'].toString()) : null,
+      tenantId: json['tenantId'] != null ? json['tenantId'].toString() : null,
+      userId: json['userId'] != null ? json['userId'].toString() : null,
     );
   }
 
@@ -5651,11 +5948,11 @@ class StorageServiceV1UploadFileRequest {
     if (file != null) json['file'] = file;
     if (mime != null) json['mime'] = mime;
     if (presign != null) json['presign'] = presign!.toJson();
-    if (size != null) json['size'] = size.toString();
+    if (size != null) json['size'] = size;
     if (sourceFileName != null) json['sourceFileName'] = sourceFileName;
     if (storageObject != null) json['storageObject'] = storageObject!.toJson();
-    if (tenantId != null) json['tenantId'] = tenantId.toString();
-    if (userId != null) json['userId'] = userId.toString();
+    if (tenantId != null) json['tenantId'] = tenantId;
+    if (userId != null) json['userId'] = userId;
     return json;
   }
 
@@ -5695,11 +5992,11 @@ class StorageServiceV1UploadFileRequest {
     String? file,
     String? mime,
     StorageServiceV1PresignOption? presign,
-    int? size,
+    String? size,
     String? sourceFileName,
     StorageServiceV1StorageObject? storageObject,
-    int? tenantId,
-    int? userId,
+    String? tenantId,
+    String? userId,
   }) {
     return StorageServiceV1UploadFileRequest(
       file: file ?? this.file,
@@ -5749,17 +6046,17 @@ class StorageServiceV1UploadFileRequest {
     // field 6: size
     final f6 = size;
     if (f6 != null) {
-      w.writeInt64(6, f6);
+      w.writeInt64(6, int.parse(f6));
     }
     // field 10: tenantId
     final f10 = tenantId;
     if (f10 != null) {
-      w.writeInt64(10, f10);
+      w.writeInt64(10, int.parse(f10));
     }
     // field 11: userId
     final f11 = userId;
     if (f11 != null) {
-      w.writeInt64(11, f11);
+      w.writeInt64(11, int.parse(f11));
     }
   }
 
@@ -5798,17 +6095,17 @@ class StorageServiceV1UploadFileRequest {
         }
         // field 6: size
         case 6: {
-          m.size = r.readInt64();
+          m.size = r.readInt64().toString();
           break;
         }
         // field 10: tenantId
         case 10: {
-          m.tenantId = r.readInt64();
+          m.tenantId = r.readInt64().toString();
           break;
         }
         // field 11: userId
         case 11: {
-          m.userId = r.readInt64();
+          m.userId = r.readInt64().toString();
           break;
         }
         default: {
@@ -6121,7 +6418,7 @@ class WarehouseServiceClient {
 /// 查询仓库列表 - 回应
 class InventoryServiceV1ListWarehouseResponse {
   List<InventoryServiceV1Warehouse>? items;
-  int? total;
+  String? total;
 
   InventoryServiceV1ListWarehouseResponse({
     this.items,
@@ -6131,14 +6428,14 @@ class InventoryServiceV1ListWarehouseResponse {
   factory InventoryServiceV1ListWarehouseResponse.fromJson(Map<String, dynamic> json) {
     return InventoryServiceV1ListWarehouseResponse(
       items: (json['items'] as List<dynamic>?)?.map((e) => InventoryServiceV1Warehouse.fromJson(e as Map<String, dynamic>)).toList(),
-      total: json['total'] != null ? int.parse(json['total'].toString()) : null,
+      total: json['total'] != null ? json['total'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (items != null) json['items'] = items!.map((e) => e.toJson()).toList();
-    if (total != null) json['total'] = total.toString();
+    if (total != null) json['total'] = total;
     return json;
   }
 
@@ -6164,7 +6461,7 @@ class InventoryServiceV1ListWarehouseResponse {
 
   InventoryServiceV1ListWarehouseResponse copyWith({
     List<InventoryServiceV1Warehouse>? items,
-    int? total,
+    String? total,
   }) {
     return InventoryServiceV1ListWarehouseResponse(
       items: items ?? this.items,
@@ -6188,7 +6485,7 @@ class InventoryServiceV1ListWarehouseResponse {
     // field 2: total
     final f2 = total;
     if (f2 != null) {
-      w.writeInt64(2, f2);
+      w.writeInt64(2, int.parse(f2));
     }
   }
 
@@ -6207,7 +6504,7 @@ class InventoryServiceV1ListWarehouseResponse {
         }
         // field 2: total
         case 2: {
-          m.total = r.readInt64();
+          m.total = r.readInt64().toString();
           break;
         }
         default: {
@@ -6226,13 +6523,13 @@ class InventoryServiceV1Warehouse {
   /// Behaviors: OPTIONAL
   String? code;
   String? createdAt;
-  int? createdBy;
+  String? createdBy;
   String? deletedAt;
-  int? deletedBy;
+  String? deletedBy;
   bool? enable;
   ///
   /// Behaviors: OPTIONAL
-  int? id;
+  String? id;
   ///
   /// Behaviors: OPTIONAL
   String? location;
@@ -6241,11 +6538,11 @@ class InventoryServiceV1Warehouse {
   String? name;
   /// receiving_location_id：该仓库的内部接收位置（仓库创建时自动生成的
   /// INTERNAL StockLocation）。入库拣货单的目的位置即取自此字段。
-  int? receivingLocationId;
+  String? receivingLocationId;
   String? remark;
-  int? tenantId;
+  String? tenantId;
   String? updatedAt;
-  int? updatedBy;
+  String? updatedBy;
 
   InventoryServiceV1Warehouse({
     this.code,
@@ -6268,18 +6565,18 @@ class InventoryServiceV1Warehouse {
     return InventoryServiceV1Warehouse(
       code: json['code'] as String?,
       createdAt: json['createdAt'] as String?,
-      createdBy: json['createdBy'] != null ? int.parse(json['createdBy'].toString()) : null,
+      createdBy: json['createdBy'] != null ? json['createdBy'].toString() : null,
       deletedAt: json['deletedAt'] as String?,
-      deletedBy: json['deletedBy'] != null ? int.parse(json['deletedBy'].toString()) : null,
+      deletedBy: json['deletedBy'] != null ? json['deletedBy'].toString() : null,
       enable: json['enable'] as bool?,
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
       location: json['location'] as String?,
       name: json['name'] as String?,
-      receivingLocationId: json['receivingLocationId'] != null ? int.parse(json['receivingLocationId'].toString()) : null,
+      receivingLocationId: json['receivingLocationId'] != null ? json['receivingLocationId'].toString() : null,
       remark: json['remark'] as String?,
-      tenantId: json['tenantId'] != null ? int.parse(json['tenantId'].toString()) : null,
+      tenantId: json['tenantId'] != null ? json['tenantId'].toString() : null,
       updatedAt: json['updatedAt'] as String?,
-      updatedBy: json['updatedBy'] != null ? int.parse(json['updatedBy'].toString()) : null,
+      updatedBy: json['updatedBy'] != null ? json['updatedBy'].toString() : null,
     );
   }
 
@@ -6287,18 +6584,18 @@ class InventoryServiceV1Warehouse {
     final json = <String, dynamic>{};
     if (code != null) json['code'] = code;
     if (createdAt != null) json['createdAt'] = createdAt;
-    if (createdBy != null) json['createdBy'] = createdBy.toString();
+    if (createdBy != null) json['createdBy'] = createdBy;
     if (deletedAt != null) json['deletedAt'] = deletedAt;
-    if (deletedBy != null) json['deletedBy'] = deletedBy.toString();
+    if (deletedBy != null) json['deletedBy'] = deletedBy;
     if (enable != null) json['enable'] = enable;
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     if (location != null) json['location'] = location;
     if (name != null) json['name'] = name;
-    if (receivingLocationId != null) json['receivingLocationId'] = receivingLocationId.toString();
+    if (receivingLocationId != null) json['receivingLocationId'] = receivingLocationId;
     if (remark != null) json['remark'] = remark;
-    if (tenantId != null) json['tenantId'] = tenantId.toString();
+    if (tenantId != null) json['tenantId'] = tenantId;
     if (updatedAt != null) json['updatedAt'] = updatedAt;
-    if (updatedBy != null) json['updatedBy'] = updatedBy.toString();
+    if (updatedBy != null) json['updatedBy'] = updatedBy;
     return json;
   }
 
@@ -6349,18 +6646,18 @@ class InventoryServiceV1Warehouse {
   InventoryServiceV1Warehouse copyWith({
     String? code,
     String? createdAt,
-    int? createdBy,
+    String? createdBy,
     String? deletedAt,
-    int? deletedBy,
+    String? deletedBy,
     bool? enable,
-    int? id,
+    String? id,
     String? location,
     String? name,
-    int? receivingLocationId,
+    String? receivingLocationId,
     String? remark,
-    int? tenantId,
+    String? tenantId,
     String? updatedAt,
-    int? updatedBy,
+    String? updatedBy,
   }) {
     return InventoryServiceV1Warehouse(
       code: code ?? this.code,
@@ -6391,7 +6688,7 @@ class InventoryServiceV1Warehouse {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: code
     final f2 = code;
@@ -6411,7 +6708,7 @@ class InventoryServiceV1Warehouse {
     // field 5: receivingLocationId
     final f5 = receivingLocationId;
     if (f5 != null) {
-      w.writeInt64(5, f5);
+      w.writeInt64(5, int.parse(f5));
     }
     // field 10: enable
     final f10 = enable;
@@ -6426,22 +6723,22 @@ class InventoryServiceV1Warehouse {
     // field 20: tenantId
     final f20 = tenantId;
     if (f20 != null) {
-      w.writeInt64(20, f20);
+      w.writeInt64(20, int.parse(f20));
     }
     // field 100: createdBy
     final f100 = createdBy;
     if (f100 != null) {
-      w.writeInt64(100, f100);
+      w.writeInt64(100, int.parse(f100));
     }
     // field 101: updatedBy
     final f101 = updatedBy;
     if (f101 != null) {
-      w.writeInt64(101, f101);
+      w.writeInt64(101, int.parse(f101));
     }
     // field 102: deletedBy
     final f102 = deletedBy;
     if (f102 != null) {
-      w.writeInt64(102, f102);
+      w.writeInt64(102, int.parse(f102));
     }
     // field 200: createdAt
     final f200 = createdAt;
@@ -6470,7 +6767,7 @@ class InventoryServiceV1Warehouse {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         // field 2: code
@@ -6490,7 +6787,7 @@ class InventoryServiceV1Warehouse {
         }
         // field 5: receivingLocationId
         case 5: {
-          m.receivingLocationId = r.readInt64();
+          m.receivingLocationId = r.readInt64().toString();
           break;
         }
         // field 10: enable
@@ -6505,22 +6802,22 @@ class InventoryServiceV1Warehouse {
         }
         // field 20: tenantId
         case 20: {
-          m.tenantId = r.readInt64();
+          m.tenantId = r.readInt64().toString();
           break;
         }
         // field 100: createdBy
         case 100: {
-          m.createdBy = r.readInt64();
+          m.createdBy = r.readInt64().toString();
           break;
         }
         // field 101: updatedBy
         case 101: {
-          m.updatedBy = r.readInt64();
+          m.updatedBy = r.readInt64().toString();
           break;
         }
         // field 102: deletedBy
         case 102: {
-          m.deletedBy = r.readInt64();
+          m.deletedBy = r.readInt64().toString();
           break;
         }
         // field 200: createdAt
@@ -6550,7 +6847,7 @@ class InventoryServiceV1Warehouse {
 
 /// 查询仓库详情 - 请求
 class InventoryServiceV1GetWarehouseRequest {
-  int? id;
+  String? id;
   String? viewMask;
 
   InventoryServiceV1GetWarehouseRequest({
@@ -6560,14 +6857,14 @@ class InventoryServiceV1GetWarehouseRequest {
 
   factory InventoryServiceV1GetWarehouseRequest.fromJson(Map<String, dynamic> json) {
     return InventoryServiceV1GetWarehouseRequest(
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
       viewMask: json['viewMask'] as String?,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     if (viewMask != null) json['viewMask'] = viewMask;
     return json;
   }
@@ -6593,7 +6890,7 @@ class InventoryServiceV1GetWarehouseRequest {
   ]);
 
   InventoryServiceV1GetWarehouseRequest copyWith({
-    int? id,
+    String? id,
     String? viewMask,
   }) {
     return InventoryServiceV1GetWarehouseRequest(
@@ -6613,7 +6910,7 @@ class InventoryServiceV1GetWarehouseRequest {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 100: viewMask
     final f100 = viewMask;
@@ -6632,7 +6929,7 @@ class InventoryServiceV1GetWarehouseRequest {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         // field 100: viewMask
@@ -6749,7 +7046,7 @@ class StockQuantServiceClient {
 
 class InventoryServiceV1ListStockQuantResponse {
   List<InventoryServiceV1StockQuant>? items;
-  int? total;
+  String? total;
 
   InventoryServiceV1ListStockQuantResponse({
     this.items,
@@ -6759,14 +7056,14 @@ class InventoryServiceV1ListStockQuantResponse {
   factory InventoryServiceV1ListStockQuantResponse.fromJson(Map<String, dynamic> json) {
     return InventoryServiceV1ListStockQuantResponse(
       items: (json['items'] as List<dynamic>?)?.map((e) => InventoryServiceV1StockQuant.fromJson(e as Map<String, dynamic>)).toList(),
-      total: json['total'] != null ? int.parse(json['total'].toString()) : null,
+      total: json['total'] != null ? json['total'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (items != null) json['items'] = items!.map((e) => e.toJson()).toList();
-    if (total != null) json['total'] = total.toString();
+    if (total != null) json['total'] = total;
     return json;
   }
 
@@ -6792,7 +7089,7 @@ class InventoryServiceV1ListStockQuantResponse {
 
   InventoryServiceV1ListStockQuantResponse copyWith({
     List<InventoryServiceV1StockQuant>? items,
-    int? total,
+    String? total,
   }) {
     return InventoryServiceV1ListStockQuantResponse(
       items: items ?? this.items,
@@ -6816,7 +7113,7 @@ class InventoryServiceV1ListStockQuantResponse {
     // field 2: total
     final f2 = total;
     if (f2 != null) {
-      w.writeInt64(2, f2);
+      w.writeInt64(2, int.parse(f2));
     }
   }
 
@@ -6835,7 +7132,7 @@ class InventoryServiceV1ListStockQuantResponse {
         }
         // field 2: total
         case 2: {
-          m.total = r.readInt64();
+          m.total = r.readInt64().toString();
           break;
         }
         default: {
@@ -6852,29 +7149,29 @@ class InventoryServiceV1ListStockQuantResponse {
 class InventoryServiceV1StockQuant {
   ///
   /// Behaviors: OPTIONAL
-  int? costPrice;
+  String? costPrice;
   String? createdAt;
-  int? createdBy;
+  String? createdBy;
   String? deletedAt;
-  int? deletedBy;
+  String? deletedBy;
   /// frozen：冻结标记（冻结行不可出库扣减；盘点/移库不受限）。
   bool? frozen;
   ///
   /// Behaviors: OPTIONAL
-  int? id;
+  String? id;
   ///
   /// Behaviors: OPTIONAL
-  int? locationId;
+  String? locationId;
   ///
   /// Behaviors: OPTIONAL
   String? productCode;
   ///
   /// Behaviors: OPTIONAL
-  int? quantity;
+  String? quantity;
   String? remark;
-  int? tenantId;
+  String? tenantId;
   String? updatedAt;
-  int? updatedBy;
+  String? updatedBy;
 
   InventoryServiceV1StockQuant({
     this.costPrice,
@@ -6895,39 +7192,39 @@ class InventoryServiceV1StockQuant {
 
   factory InventoryServiceV1StockQuant.fromJson(Map<String, dynamic> json) {
     return InventoryServiceV1StockQuant(
-      costPrice: json['costPrice'] != null ? int.parse(json['costPrice'].toString()) : null,
+      costPrice: json['costPrice'] != null ? json['costPrice'].toString() : null,
       createdAt: json['createdAt'] as String?,
-      createdBy: json['createdBy'] != null ? int.parse(json['createdBy'].toString()) : null,
+      createdBy: json['createdBy'] != null ? json['createdBy'].toString() : null,
       deletedAt: json['deletedAt'] as String?,
-      deletedBy: json['deletedBy'] != null ? int.parse(json['deletedBy'].toString()) : null,
+      deletedBy: json['deletedBy'] != null ? json['deletedBy'].toString() : null,
       frozen: json['frozen'] as bool?,
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
-      locationId: json['locationId'] != null ? int.parse(json['locationId'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
+      locationId: json['locationId'] != null ? json['locationId'].toString() : null,
       productCode: json['productCode'] as String?,
-      quantity: json['quantity'] != null ? int.parse(json['quantity'].toString()) : null,
+      quantity: json['quantity'] != null ? json['quantity'].toString() : null,
       remark: json['remark'] as String?,
-      tenantId: json['tenantId'] != null ? int.parse(json['tenantId'].toString()) : null,
+      tenantId: json['tenantId'] != null ? json['tenantId'].toString() : null,
       updatedAt: json['updatedAt'] as String?,
-      updatedBy: json['updatedBy'] != null ? int.parse(json['updatedBy'].toString()) : null,
+      updatedBy: json['updatedBy'] != null ? json['updatedBy'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (costPrice != null) json['costPrice'] = costPrice.toString();
+    if (costPrice != null) json['costPrice'] = costPrice;
     if (createdAt != null) json['createdAt'] = createdAt;
-    if (createdBy != null) json['createdBy'] = createdBy.toString();
+    if (createdBy != null) json['createdBy'] = createdBy;
     if (deletedAt != null) json['deletedAt'] = deletedAt;
-    if (deletedBy != null) json['deletedBy'] = deletedBy.toString();
+    if (deletedBy != null) json['deletedBy'] = deletedBy;
     if (frozen != null) json['frozen'] = frozen;
-    if (id != null) json['id'] = id.toString();
-    if (locationId != null) json['locationId'] = locationId.toString();
+    if (id != null) json['id'] = id;
+    if (locationId != null) json['locationId'] = locationId;
     if (productCode != null) json['productCode'] = productCode;
-    if (quantity != null) json['quantity'] = quantity.toString();
+    if (quantity != null) json['quantity'] = quantity;
     if (remark != null) json['remark'] = remark;
-    if (tenantId != null) json['tenantId'] = tenantId.toString();
+    if (tenantId != null) json['tenantId'] = tenantId;
     if (updatedAt != null) json['updatedAt'] = updatedAt;
-    if (updatedBy != null) json['updatedBy'] = updatedBy.toString();
+    if (updatedBy != null) json['updatedBy'] = updatedBy;
     return json;
   }
 
@@ -6976,20 +7273,20 @@ class InventoryServiceV1StockQuant {
   ]);
 
   InventoryServiceV1StockQuant copyWith({
-    int? costPrice,
+    String? costPrice,
     String? createdAt,
-    int? createdBy,
+    String? createdBy,
     String? deletedAt,
-    int? deletedBy,
+    String? deletedBy,
     bool? frozen,
-    int? id,
-    int? locationId,
+    String? id,
+    String? locationId,
     String? productCode,
-    int? quantity,
+    String? quantity,
     String? remark,
-    int? tenantId,
+    String? tenantId,
     String? updatedAt,
-    int? updatedBy,
+    String? updatedBy,
   }) {
     return InventoryServiceV1StockQuant(
       costPrice: costPrice ?? this.costPrice,
@@ -7020,12 +7317,12 @@ class InventoryServiceV1StockQuant {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: locationId
     final f2 = locationId;
     if (f2 != null) {
-      w.writeInt64(2, f2);
+      w.writeInt64(2, int.parse(f2));
     }
     // field 3: productCode
     final f3 = productCode;
@@ -7035,12 +7332,12 @@ class InventoryServiceV1StockQuant {
     // field 4: quantity
     final f4 = quantity;
     if (f4 != null) {
-      w.writeInt64(4, f4);
+      w.writeInt64(4, int.parse(f4));
     }
     // field 5: costPrice
     final f5 = costPrice;
     if (f5 != null) {
-      w.writeInt64(5, f5);
+      w.writeInt64(5, int.parse(f5));
     }
     // field 10: frozen
     final f10 = frozen;
@@ -7055,22 +7352,22 @@ class InventoryServiceV1StockQuant {
     // field 20: tenantId
     final f20 = tenantId;
     if (f20 != null) {
-      w.writeInt64(20, f20);
+      w.writeInt64(20, int.parse(f20));
     }
     // field 100: createdBy
     final f100 = createdBy;
     if (f100 != null) {
-      w.writeInt64(100, f100);
+      w.writeInt64(100, int.parse(f100));
     }
     // field 101: updatedBy
     final f101 = updatedBy;
     if (f101 != null) {
-      w.writeInt64(101, f101);
+      w.writeInt64(101, int.parse(f101));
     }
     // field 102: deletedBy
     final f102 = deletedBy;
     if (f102 != null) {
-      w.writeInt64(102, f102);
+      w.writeInt64(102, int.parse(f102));
     }
     // field 200: createdAt
     final f200 = createdAt;
@@ -7099,12 +7396,12 @@ class InventoryServiceV1StockQuant {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         // field 2: locationId
         case 2: {
-          m.locationId = r.readInt64();
+          m.locationId = r.readInt64().toString();
           break;
         }
         // field 3: productCode
@@ -7114,12 +7411,12 @@ class InventoryServiceV1StockQuant {
         }
         // field 4: quantity
         case 4: {
-          m.quantity = r.readInt64();
+          m.quantity = r.readInt64().toString();
           break;
         }
         // field 5: costPrice
         case 5: {
-          m.costPrice = r.readInt64();
+          m.costPrice = r.readInt64().toString();
           break;
         }
         // field 10: frozen
@@ -7134,22 +7431,22 @@ class InventoryServiceV1StockQuant {
         }
         // field 20: tenantId
         case 20: {
-          m.tenantId = r.readInt64();
+          m.tenantId = r.readInt64().toString();
           break;
         }
         // field 100: createdBy
         case 100: {
-          m.createdBy = r.readInt64();
+          m.createdBy = r.readInt64().toString();
           break;
         }
         // field 101: updatedBy
         case 101: {
-          m.updatedBy = r.readInt64();
+          m.updatedBy = r.readInt64().toString();
           break;
         }
         // field 102: deletedBy
         case 102: {
-          m.deletedBy = r.readInt64();
+          m.deletedBy = r.readInt64().toString();
           break;
         }
         // field 200: createdAt
@@ -7178,7 +7475,7 @@ class InventoryServiceV1StockQuant {
 }
 
 class InventoryServiceV1GetStockQuantRequest {
-  int? id;
+  String? id;
   String? viewMask;
 
   InventoryServiceV1GetStockQuantRequest({
@@ -7188,14 +7485,14 @@ class InventoryServiceV1GetStockQuantRequest {
 
   factory InventoryServiceV1GetStockQuantRequest.fromJson(Map<String, dynamic> json) {
     return InventoryServiceV1GetStockQuantRequest(
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
       viewMask: json['viewMask'] as String?,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     if (viewMask != null) json['viewMask'] = viewMask;
     return json;
   }
@@ -7221,7 +7518,7 @@ class InventoryServiceV1GetStockQuantRequest {
   ]);
 
   InventoryServiceV1GetStockQuantRequest copyWith({
-    int? id,
+    String? id,
     String? viewMask,
   }) {
     return InventoryServiceV1GetStockQuantRequest(
@@ -7241,7 +7538,7 @@ class InventoryServiceV1GetStockQuantRequest {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 100: viewMask
     final f100 = viewMask;
@@ -7260,7 +7557,7 @@ class InventoryServiceV1GetStockQuantRequest {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         // field 100: viewMask
@@ -7280,7 +7577,7 @@ class InventoryServiceV1GetStockQuantRequest {
 
 class InventoryServiceV1GetStockQuantOverviewRequest {
   int? lowStockLimit;
-  int? lowStockThreshold;
+  String? lowStockThreshold;
 
   InventoryServiceV1GetStockQuantOverviewRequest({
     this.lowStockLimit,
@@ -7290,14 +7587,14 @@ class InventoryServiceV1GetStockQuantOverviewRequest {
   factory InventoryServiceV1GetStockQuantOverviewRequest.fromJson(Map<String, dynamic> json) {
     return InventoryServiceV1GetStockQuantOverviewRequest(
       lowStockLimit: json['lowStockLimit'] as int?,
-      lowStockThreshold: json['lowStockThreshold'] != null ? int.parse(json['lowStockThreshold'].toString()) : null,
+      lowStockThreshold: json['lowStockThreshold'] != null ? json['lowStockThreshold'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (lowStockLimit != null) json['lowStockLimit'] = lowStockLimit;
-    if (lowStockThreshold != null) json['lowStockThreshold'] = lowStockThreshold.toString();
+    if (lowStockThreshold != null) json['lowStockThreshold'] = lowStockThreshold;
     return json;
   }
 
@@ -7323,7 +7620,7 @@ class InventoryServiceV1GetStockQuantOverviewRequest {
 
   InventoryServiceV1GetStockQuantOverviewRequest copyWith({
     int? lowStockLimit,
-    int? lowStockThreshold,
+    String? lowStockThreshold,
   }) {
     return InventoryServiceV1GetStockQuantOverviewRequest(
       lowStockLimit: lowStockLimit ?? this.lowStockLimit,
@@ -7342,7 +7639,7 @@ class InventoryServiceV1GetStockQuantOverviewRequest {
     // field 1: lowStockThreshold
     final f1 = lowStockThreshold;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: lowStockLimit
     final f2 = lowStockLimit;
@@ -7361,7 +7658,7 @@ class InventoryServiceV1GetStockQuantOverviewRequest {
       switch (r.fieldNumber) {
         // field 1: lowStockThreshold
         case 1: {
-          m.lowStockThreshold = r.readInt64();
+          m.lowStockThreshold = r.readInt64().toString();
           break;
         }
         // field 2: lowStockLimit
@@ -7382,10 +7679,10 @@ class InventoryServiceV1GetStockQuantOverviewRequest {
 /// 库存经营总览 - 回应
 class InventoryServiceV1StockQuantOverview {
   List<InventoryServiceV1StockQuant>? lowStockItems;
-  int? movementCount;
-  int? skuCount;
-  int? totalQuantity;
-  int? warehouseCount;
+  String? movementCount;
+  String? skuCount;
+  String? totalQuantity;
+  String? warehouseCount;
 
   InventoryServiceV1StockQuantOverview({
     this.lowStockItems,
@@ -7398,20 +7695,20 @@ class InventoryServiceV1StockQuantOverview {
   factory InventoryServiceV1StockQuantOverview.fromJson(Map<String, dynamic> json) {
     return InventoryServiceV1StockQuantOverview(
       lowStockItems: (json['lowStockItems'] as List<dynamic>?)?.map((e) => InventoryServiceV1StockQuant.fromJson(e as Map<String, dynamic>)).toList(),
-      movementCount: json['movementCount'] != null ? int.parse(json['movementCount'].toString()) : null,
-      skuCount: json['skuCount'] != null ? int.parse(json['skuCount'].toString()) : null,
-      totalQuantity: json['totalQuantity'] != null ? int.parse(json['totalQuantity'].toString()) : null,
-      warehouseCount: json['warehouseCount'] != null ? int.parse(json['warehouseCount'].toString()) : null,
+      movementCount: json['movementCount'] != null ? json['movementCount'].toString() : null,
+      skuCount: json['skuCount'] != null ? json['skuCount'].toString() : null,
+      totalQuantity: json['totalQuantity'] != null ? json['totalQuantity'].toString() : null,
+      warehouseCount: json['warehouseCount'] != null ? json['warehouseCount'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (lowStockItems != null) json['lowStockItems'] = lowStockItems!.map((e) => e.toJson()).toList();
-    if (movementCount != null) json['movementCount'] = movementCount.toString();
-    if (skuCount != null) json['skuCount'] = skuCount.toString();
-    if (totalQuantity != null) json['totalQuantity'] = totalQuantity.toString();
-    if (warehouseCount != null) json['warehouseCount'] = warehouseCount.toString();
+    if (movementCount != null) json['movementCount'] = movementCount;
+    if (skuCount != null) json['skuCount'] = skuCount;
+    if (totalQuantity != null) json['totalQuantity'] = totalQuantity;
+    if (warehouseCount != null) json['warehouseCount'] = warehouseCount;
     return json;
   }
 
@@ -7443,10 +7740,10 @@ class InventoryServiceV1StockQuantOverview {
 
   InventoryServiceV1StockQuantOverview copyWith({
     List<InventoryServiceV1StockQuant>? lowStockItems,
-    int? movementCount,
-    int? skuCount,
-    int? totalQuantity,
-    int? warehouseCount,
+    String? movementCount,
+    String? skuCount,
+    String? totalQuantity,
+    String? warehouseCount,
   }) {
     return InventoryServiceV1StockQuantOverview(
       lowStockItems: lowStockItems ?? this.lowStockItems,
@@ -7468,22 +7765,22 @@ class InventoryServiceV1StockQuantOverview {
     // field 1: warehouseCount
     final f1 = warehouseCount;
     if (f1 != null) {
-      w.writeUint64(1, f1);
+      w.writeUint64(1, int.parse(f1));
     }
     // field 2: skuCount
     final f2 = skuCount;
     if (f2 != null) {
-      w.writeUint64(2, f2);
+      w.writeUint64(2, int.parse(f2));
     }
     // field 3: totalQuantity
     final f3 = totalQuantity;
     if (f3 != null) {
-      w.writeInt64(3, f3);
+      w.writeInt64(3, int.parse(f3));
     }
     // field 4: movementCount
     final f4 = movementCount;
     if (f4 != null) {
-      w.writeUint64(4, f4);
+      w.writeUint64(4, int.parse(f4));
     }
     // field 5: lowStockItems
     final f5 = lowStockItems;
@@ -7502,22 +7799,22 @@ class InventoryServiceV1StockQuantOverview {
       switch (r.fieldNumber) {
         // field 1: warehouseCount
         case 1: {
-          m.warehouseCount = r.readUint64();
+          m.warehouseCount = r.readUint64().toString();
           break;
         }
         // field 2: skuCount
         case 2: {
-          m.skuCount = r.readUint64();
+          m.skuCount = r.readUint64().toString();
           break;
         }
         // field 3: totalQuantity
         case 3: {
-          m.totalQuantity = r.readInt64();
+          m.totalQuantity = r.readInt64().toString();
           break;
         }
         // field 4: movementCount
         case 4: {
-          m.movementCount = r.readUint64();
+          m.movementCount = r.readUint64().toString();
           break;
         }
         // field 5: lowStockItems
@@ -7634,6 +7931,18 @@ class StockPickingServiceClient {
     return result as Map<String, dynamic>;
   }
 
+  /// 新建出库单并回传完整单据（Create 只返回 Empty 拿不到新单，
+  /// PDA 需要创建后直接进入扫码核对页）。
+  Future<InventoryServiceV1StockPicking> createOutgoing(InventoryServiceV1CreateStockPickingRequest request, {Map<String, String>? headers}) async {
+    final path = '/app/v1/stock-pickings/outgoing';
+    final body = jsonEncode(request.toJson());
+    final result = await _transport.unary(path, 'POST', body, TransportMeta(
+      service: 'StockPickingService',
+      method: 'CreateOutgoing',
+    ), headers: headers);
+    return InventoryServiceV1StockPicking.fromJson(result as Map<String, dynamic>);
+  }
+
   /// 确认拣货单
   Future<Map<String, dynamic>> confirm(InventoryServiceV1ConfirmStockPickingRequest request, {Map<String, String>? headers}) async {
     if (request.id == null) {
@@ -7685,7 +7994,7 @@ class StockPickingServiceClient {
 
 class InventoryServiceV1ListStockPickingResponse {
   List<InventoryServiceV1StockPicking>? items;
-  int? total;
+  String? total;
 
   InventoryServiceV1ListStockPickingResponse({
     this.items,
@@ -7695,14 +8004,14 @@ class InventoryServiceV1ListStockPickingResponse {
   factory InventoryServiceV1ListStockPickingResponse.fromJson(Map<String, dynamic> json) {
     return InventoryServiceV1ListStockPickingResponse(
       items: (json['items'] as List<dynamic>?)?.map((e) => InventoryServiceV1StockPicking.fromJson(e as Map<String, dynamic>)).toList(),
-      total: json['total'] != null ? int.parse(json['total'].toString()) : null,
+      total: json['total'] != null ? json['total'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (items != null) json['items'] = items!.map((e) => e.toJson()).toList();
-    if (total != null) json['total'] = total.toString();
+    if (total != null) json['total'] = total;
     return json;
   }
 
@@ -7728,7 +8037,7 @@ class InventoryServiceV1ListStockPickingResponse {
 
   InventoryServiceV1ListStockPickingResponse copyWith({
     List<InventoryServiceV1StockPicking>? items,
-    int? total,
+    String? total,
   }) {
     return InventoryServiceV1ListStockPickingResponse(
       items: items ?? this.items,
@@ -7752,7 +8061,7 @@ class InventoryServiceV1ListStockPickingResponse {
     // field 2: total
     final f2 = total;
     if (f2 != null) {
-      w.writeInt64(2, f2);
+      w.writeInt64(2, int.parse(f2));
     }
   }
 
@@ -7771,7 +8080,7 @@ class InventoryServiceV1ListStockPickingResponse {
         }
         // field 2: total
         case 2: {
-          m.total = r.readInt64();
+          m.total = r.readInt64().toString();
           break;
         }
         default: {
@@ -7788,14 +8097,14 @@ class InventoryServiceV1ListStockPickingResponse {
 class InventoryServiceV1StockPicking {
   ///
   /// Behaviors: OPTIONAL
-  int? asnId;
+  String? asnId;
   String? createdAt;
-  int? createdBy;
+  String? createdBy;
   String? deletedAt;
-  int? deletedBy;
+  String? deletedBy;
   /// derived_state：从子 moves 聚合计算，不存储（借鉴 Odoo _compute_state）。
   InventoryServiceV1StockPicking$DerivedState? derivedState;
-  int? destinationLocationId;
+  String? destinationLocationId;
   /// 调拨源/目的仓库编码（仅 INTERNAL 类型使用；服务层据此推导 source/dest
   /// location）。入库类型不使用这两个字段（source 固定为供应商位置）。
   ///
@@ -7803,7 +8112,7 @@ class InventoryServiceV1StockPicking {
   String? fromWarehouseCode;
   ///
   /// Behaviors: OPTIONAL
-  int? id;
+  String? id;
   /// moves：子移动计划（Get 返回；Create 时客户端提供）。
   List<InventoryServiceV1StockMove>? moves;
   ///
@@ -7817,16 +8126,16 @@ class InventoryServiceV1StockPicking {
   InventoryServiceV1StockPicking$PickingType? pickingType;
   String? remark;
   /// source/dest location：由服务层按 picking_type + 仓库推导落库（客户端不提供）。
-  int? sourceLocationId;
-  int? tenantId;
+  String? sourceLocationId;
+  String? tenantId;
   ///
   /// Behaviors: OPTIONAL
   String? toWarehouseCode;
   String? updatedAt;
-  int? updatedBy;
+  String? updatedBy;
   ///
   /// Behaviors: OPTIONAL
-  int? waveId;
+  String? waveId;
 
   InventoryServiceV1StockPicking({
     this.asnId,
@@ -7853,51 +8162,51 @@ class InventoryServiceV1StockPicking {
 
   factory InventoryServiceV1StockPicking.fromJson(Map<String, dynamic> json) {
     return InventoryServiceV1StockPicking(
-      asnId: json['asnId'] != null ? int.parse(json['asnId'].toString()) : null,
+      asnId: json['asnId'] != null ? json['asnId'].toString() : null,
       createdAt: json['createdAt'] as String?,
-      createdBy: json['createdBy'] != null ? int.parse(json['createdBy'].toString()) : null,
+      createdBy: json['createdBy'] != null ? json['createdBy'].toString() : null,
       deletedAt: json['deletedAt'] as String?,
-      deletedBy: json['deletedBy'] != null ? int.parse(json['deletedBy'].toString()) : null,
+      deletedBy: json['deletedBy'] != null ? json['deletedBy'].toString() : null,
       derivedState: json['derivedState'] != null ? InventoryServiceV1StockPicking$DerivedState.fromString(json['derivedState'] as String) : null,
-      destinationLocationId: json['destinationLocationId'] != null ? int.parse(json['destinationLocationId'].toString()) : null,
+      destinationLocationId: json['destinationLocationId'] != null ? json['destinationLocationId'].toString() : null,
       fromWarehouseCode: json['fromWarehouseCode'] as String?,
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
       moves: (json['moves'] as List<dynamic>?)?.map((e) => InventoryServiceV1StockMove.fromJson(e as Map<String, dynamic>)).toList(),
       partnerCode: json['partnerCode'] as String?,
       pickingNumber: json['pickingNumber'] as String?,
       pickingType: json['pickingType'] != null ? InventoryServiceV1StockPicking$PickingType.fromString(json['pickingType'] as String) : null,
       remark: json['remark'] as String?,
-      sourceLocationId: json['sourceLocationId'] != null ? int.parse(json['sourceLocationId'].toString()) : null,
-      tenantId: json['tenantId'] != null ? int.parse(json['tenantId'].toString()) : null,
+      sourceLocationId: json['sourceLocationId'] != null ? json['sourceLocationId'].toString() : null,
+      tenantId: json['tenantId'] != null ? json['tenantId'].toString() : null,
       toWarehouseCode: json['toWarehouseCode'] as String?,
       updatedAt: json['updatedAt'] as String?,
-      updatedBy: json['updatedBy'] != null ? int.parse(json['updatedBy'].toString()) : null,
-      waveId: json['waveId'] != null ? int.parse(json['waveId'].toString()) : null,
+      updatedBy: json['updatedBy'] != null ? json['updatedBy'].toString() : null,
+      waveId: json['waveId'] != null ? json['waveId'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (asnId != null) json['asnId'] = asnId.toString();
+    if (asnId != null) json['asnId'] = asnId;
     if (createdAt != null) json['createdAt'] = createdAt;
-    if (createdBy != null) json['createdBy'] = createdBy.toString();
+    if (createdBy != null) json['createdBy'] = createdBy;
     if (deletedAt != null) json['deletedAt'] = deletedAt;
-    if (deletedBy != null) json['deletedBy'] = deletedBy.toString();
+    if (deletedBy != null) json['deletedBy'] = deletedBy;
     if (derivedState != null) json['derivedState'] = derivedState!.value;
-    if (destinationLocationId != null) json['destinationLocationId'] = destinationLocationId.toString();
+    if (destinationLocationId != null) json['destinationLocationId'] = destinationLocationId;
     if (fromWarehouseCode != null) json['fromWarehouseCode'] = fromWarehouseCode;
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     if (moves != null) json['moves'] = moves!.map((e) => e.toJson()).toList();
     if (partnerCode != null) json['partnerCode'] = partnerCode;
     if (pickingNumber != null) json['pickingNumber'] = pickingNumber;
     if (pickingType != null) json['pickingType'] = pickingType!.value;
     if (remark != null) json['remark'] = remark;
-    if (sourceLocationId != null) json['sourceLocationId'] = sourceLocationId.toString();
-    if (tenantId != null) json['tenantId'] = tenantId.toString();
+    if (sourceLocationId != null) json['sourceLocationId'] = sourceLocationId;
+    if (tenantId != null) json['tenantId'] = tenantId;
     if (toWarehouseCode != null) json['toWarehouseCode'] = toWarehouseCode;
     if (updatedAt != null) json['updatedAt'] = updatedAt;
-    if (updatedBy != null) json['updatedBy'] = updatedBy.toString();
-    if (waveId != null) json['waveId'] = waveId.toString();
+    if (updatedBy != null) json['updatedBy'] = updatedBy;
+    if (waveId != null) json['waveId'] = waveId;
     return json;
   }
 
@@ -7958,26 +8267,26 @@ class InventoryServiceV1StockPicking {
   ]);
 
   InventoryServiceV1StockPicking copyWith({
-    int? asnId,
+    String? asnId,
     String? createdAt,
-    int? createdBy,
+    String? createdBy,
     String? deletedAt,
-    int? deletedBy,
+    String? deletedBy,
     InventoryServiceV1StockPicking$DerivedState? derivedState,
-    int? destinationLocationId,
+    String? destinationLocationId,
     String? fromWarehouseCode,
-    int? id,
+    String? id,
     List<InventoryServiceV1StockMove>? moves,
     String? partnerCode,
     String? pickingNumber,
     InventoryServiceV1StockPicking$PickingType? pickingType,
     String? remark,
-    int? sourceLocationId,
-    int? tenantId,
+    String? sourceLocationId,
+    String? tenantId,
     String? toWarehouseCode,
     String? updatedAt,
-    int? updatedBy,
-    int? waveId,
+    String? updatedBy,
+    String? waveId,
   }) {
     return InventoryServiceV1StockPicking(
       asnId: asnId ?? this.asnId,
@@ -8014,7 +8323,7 @@ class InventoryServiceV1StockPicking {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: pickingNumber
     final f2 = pickingNumber;
@@ -8044,12 +8353,12 @@ class InventoryServiceV1StockPicking {
     // field 9: sourceLocationId
     final f9 = sourceLocationId;
     if (f9 != null) {
-      w.writeInt64(9, f9);
+      w.writeInt64(9, int.parse(f9));
     }
     // field 10: destinationLocationId
     final f10 = destinationLocationId;
     if (f10 != null) {
-      w.writeInt64(10, f10);
+      w.writeInt64(10, int.parse(f10));
     }
     // field 11: remark
     final f11 = remark;
@@ -8069,32 +8378,32 @@ class InventoryServiceV1StockPicking {
     // field 14: asnId
     final f14 = asnId;
     if (f14 != null) {
-      w.writeInt64(14, f14);
+      w.writeInt64(14, int.parse(f14));
     }
     // field 15: waveId
     final f15 = waveId;
     if (f15 != null) {
-      w.writeInt64(15, f15);
+      w.writeInt64(15, int.parse(f15));
     }
     // field 20: tenantId
     final f20 = tenantId;
     if (f20 != null) {
-      w.writeInt64(20, f20);
+      w.writeInt64(20, int.parse(f20));
     }
     // field 100: createdBy
     final f100 = createdBy;
     if (f100 != null) {
-      w.writeInt64(100, f100);
+      w.writeInt64(100, int.parse(f100));
     }
     // field 101: updatedBy
     final f101 = updatedBy;
     if (f101 != null) {
-      w.writeInt64(101, f101);
+      w.writeInt64(101, int.parse(f101));
     }
     // field 102: deletedBy
     final f102 = deletedBy;
     if (f102 != null) {
-      w.writeInt64(102, f102);
+      w.writeInt64(102, int.parse(f102));
     }
     // field 200: createdAt
     final f200 = createdAt;
@@ -8123,7 +8432,7 @@ class InventoryServiceV1StockPicking {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         // field 2: pickingNumber
@@ -8153,12 +8462,12 @@ class InventoryServiceV1StockPicking {
         }
         // field 9: sourceLocationId
         case 9: {
-          m.sourceLocationId = r.readInt64();
+          m.sourceLocationId = r.readInt64().toString();
           break;
         }
         // field 10: destinationLocationId
         case 10: {
-          m.destinationLocationId = r.readInt64();
+          m.destinationLocationId = r.readInt64().toString();
           break;
         }
         // field 11: remark
@@ -8178,32 +8487,32 @@ class InventoryServiceV1StockPicking {
         }
         // field 14: asnId
         case 14: {
-          m.asnId = r.readInt64();
+          m.asnId = r.readInt64().toString();
           break;
         }
         // field 15: waveId
         case 15: {
-          m.waveId = r.readInt64();
+          m.waveId = r.readInt64().toString();
           break;
         }
         // field 20: tenantId
         case 20: {
-          m.tenantId = r.readInt64();
+          m.tenantId = r.readInt64().toString();
           break;
         }
         // field 100: createdBy
         case 100: {
-          m.createdBy = r.readInt64();
+          m.createdBy = r.readInt64().toString();
           break;
         }
         // field 101: updatedBy
         case 101: {
-          m.updatedBy = r.readInt64();
+          m.updatedBy = r.readInt64().toString();
           break;
         }
         // field 102: deletedBy
         case 102: {
-          m.deletedBy = r.readInt64();
+          m.deletedBy = r.readInt64().toString();
           break;
         }
         // field 200: createdAt
@@ -8274,18 +8583,18 @@ enum InventoryServiceV1StockPicking$DerivedState {
 /// 库存移动计划（借鉴 Odoo stock.move 的计划角色）
 class InventoryServiceV1StockMove {
   String? createdAt;
-  int? createdBy;
+  String? createdBy;
   String? deletedAt;
-  int? deletedBy;
+  String? deletedBy;
   ///
   /// Behaviors: OPTIONAL
-  int? destinationLocationId;
+  String? destinationLocationId;
   ///
   /// Behaviors: OPTIONAL
   String? expiryDate;
   ///
   /// Behaviors: OPTIONAL
-  int? id;
+  String? id;
   /// lot_name/expiry_date：ASN 收货生成的入库 move 自带批次信息
   /// （每 (sku, lot, expiry) 细分一条 move），Validate 登记批次用。
   ///
@@ -8293,23 +8602,23 @@ class InventoryServiceV1StockMove {
   String? lotName;
   ///
   /// Behaviors: OPTIONAL
-  int? pickingId;
+  String? pickingId;
   ///
   /// Behaviors: OPTIONAL
-  int? plannedQuantity;
+  String? plannedQuantity;
   ///
   /// Behaviors: OPTIONAL
   String? productCode;
   String? remark;
   ///
   /// Behaviors: OPTIONAL
-  int? sourceLocationId;
+  String? sourceLocationId;
   ///
   /// Behaviors: OPTIONAL
   InventoryServiceV1StockMove$State? state;
-  int? tenantId;
+  String? tenantId;
   String? updatedAt;
-  int? updatedBy;
+  String? updatedBy;
 
   InventoryServiceV1StockMove({
     this.createdAt,
@@ -8334,44 +8643,44 @@ class InventoryServiceV1StockMove {
   factory InventoryServiceV1StockMove.fromJson(Map<String, dynamic> json) {
     return InventoryServiceV1StockMove(
       createdAt: json['createdAt'] as String?,
-      createdBy: json['createdBy'] != null ? int.parse(json['createdBy'].toString()) : null,
+      createdBy: json['createdBy'] != null ? json['createdBy'].toString() : null,
       deletedAt: json['deletedAt'] as String?,
-      deletedBy: json['deletedBy'] != null ? int.parse(json['deletedBy'].toString()) : null,
-      destinationLocationId: json['destinationLocationId'] != null ? int.parse(json['destinationLocationId'].toString()) : null,
+      deletedBy: json['deletedBy'] != null ? json['deletedBy'].toString() : null,
+      destinationLocationId: json['destinationLocationId'] != null ? json['destinationLocationId'].toString() : null,
       expiryDate: json['expiryDate'] as String?,
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
       lotName: json['lotName'] as String?,
-      pickingId: json['pickingId'] != null ? int.parse(json['pickingId'].toString()) : null,
-      plannedQuantity: json['plannedQuantity'] != null ? int.parse(json['plannedQuantity'].toString()) : null,
+      pickingId: json['pickingId'] != null ? json['pickingId'].toString() : null,
+      plannedQuantity: json['plannedQuantity'] != null ? json['plannedQuantity'].toString() : null,
       productCode: json['productCode'] as String?,
       remark: json['remark'] as String?,
-      sourceLocationId: json['sourceLocationId'] != null ? int.parse(json['sourceLocationId'].toString()) : null,
+      sourceLocationId: json['sourceLocationId'] != null ? json['sourceLocationId'].toString() : null,
       state: json['state'] != null ? InventoryServiceV1StockMove$State.fromString(json['state'] as String) : null,
-      tenantId: json['tenantId'] != null ? int.parse(json['tenantId'].toString()) : null,
+      tenantId: json['tenantId'] != null ? json['tenantId'].toString() : null,
       updatedAt: json['updatedAt'] as String?,
-      updatedBy: json['updatedBy'] != null ? int.parse(json['updatedBy'].toString()) : null,
+      updatedBy: json['updatedBy'] != null ? json['updatedBy'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (createdAt != null) json['createdAt'] = createdAt;
-    if (createdBy != null) json['createdBy'] = createdBy.toString();
+    if (createdBy != null) json['createdBy'] = createdBy;
     if (deletedAt != null) json['deletedAt'] = deletedAt;
-    if (deletedBy != null) json['deletedBy'] = deletedBy.toString();
-    if (destinationLocationId != null) json['destinationLocationId'] = destinationLocationId.toString();
+    if (deletedBy != null) json['deletedBy'] = deletedBy;
+    if (destinationLocationId != null) json['destinationLocationId'] = destinationLocationId;
     if (expiryDate != null) json['expiryDate'] = expiryDate;
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     if (lotName != null) json['lotName'] = lotName;
-    if (pickingId != null) json['pickingId'] = pickingId.toString();
-    if (plannedQuantity != null) json['plannedQuantity'] = plannedQuantity.toString();
+    if (pickingId != null) json['pickingId'] = pickingId;
+    if (plannedQuantity != null) json['plannedQuantity'] = plannedQuantity;
     if (productCode != null) json['productCode'] = productCode;
     if (remark != null) json['remark'] = remark;
-    if (sourceLocationId != null) json['sourceLocationId'] = sourceLocationId.toString();
+    if (sourceLocationId != null) json['sourceLocationId'] = sourceLocationId;
     if (state != null) json['state'] = state!.value;
-    if (tenantId != null) json['tenantId'] = tenantId.toString();
+    if (tenantId != null) json['tenantId'] = tenantId;
     if (updatedAt != null) json['updatedAt'] = updatedAt;
-    if (updatedBy != null) json['updatedBy'] = updatedBy.toString();
+    if (updatedBy != null) json['updatedBy'] = updatedBy;
     return json;
   }
 
@@ -8427,22 +8736,22 @@ class InventoryServiceV1StockMove {
 
   InventoryServiceV1StockMove copyWith({
     String? createdAt,
-    int? createdBy,
+    String? createdBy,
     String? deletedAt,
-    int? deletedBy,
-    int? destinationLocationId,
+    String? deletedBy,
+    String? destinationLocationId,
     String? expiryDate,
-    int? id,
+    String? id,
     String? lotName,
-    int? pickingId,
-    int? plannedQuantity,
+    String? pickingId,
+    String? plannedQuantity,
     String? productCode,
     String? remark,
-    int? sourceLocationId,
+    String? sourceLocationId,
     InventoryServiceV1StockMove$State? state,
-    int? tenantId,
+    String? tenantId,
     String? updatedAt,
-    int? updatedBy,
+    String? updatedBy,
   }) {
     return InventoryServiceV1StockMove(
       createdAt: createdAt ?? this.createdAt,
@@ -8476,12 +8785,12 @@ class InventoryServiceV1StockMove {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: pickingId
     final f2 = pickingId;
     if (f2 != null) {
-      w.writeInt64(2, f2);
+      w.writeInt64(2, int.parse(f2));
     }
     // field 3: productCode
     final f3 = productCode;
@@ -8491,17 +8800,17 @@ class InventoryServiceV1StockMove {
     // field 4: sourceLocationId
     final f4 = sourceLocationId;
     if (f4 != null) {
-      w.writeInt64(4, f4);
+      w.writeInt64(4, int.parse(f4));
     }
     // field 5: destinationLocationId
     final f5 = destinationLocationId;
     if (f5 != null) {
-      w.writeInt64(5, f5);
+      w.writeInt64(5, int.parse(f5));
     }
     // field 6: plannedQuantity
     final f6 = plannedQuantity;
     if (f6 != null) {
-      w.writeInt64(6, f6);
+      w.writeInt64(6, int.parse(f6));
     }
     // field 7: state
     final f7 = state;
@@ -8526,22 +8835,22 @@ class InventoryServiceV1StockMove {
     // field 20: tenantId
     final f20 = tenantId;
     if (f20 != null) {
-      w.writeInt64(20, f20);
+      w.writeInt64(20, int.parse(f20));
     }
     // field 100: createdBy
     final f100 = createdBy;
     if (f100 != null) {
-      w.writeInt64(100, f100);
+      w.writeInt64(100, int.parse(f100));
     }
     // field 101: updatedBy
     final f101 = updatedBy;
     if (f101 != null) {
-      w.writeInt64(101, f101);
+      w.writeInt64(101, int.parse(f101));
     }
     // field 102: deletedBy
     final f102 = deletedBy;
     if (f102 != null) {
-      w.writeInt64(102, f102);
+      w.writeInt64(102, int.parse(f102));
     }
     // field 200: createdAt
     final f200 = createdAt;
@@ -8570,12 +8879,12 @@ class InventoryServiceV1StockMove {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         // field 2: pickingId
         case 2: {
-          m.pickingId = r.readInt64();
+          m.pickingId = r.readInt64().toString();
           break;
         }
         // field 3: productCode
@@ -8585,17 +8894,17 @@ class InventoryServiceV1StockMove {
         }
         // field 4: sourceLocationId
         case 4: {
-          m.sourceLocationId = r.readInt64();
+          m.sourceLocationId = r.readInt64().toString();
           break;
         }
         // field 5: destinationLocationId
         case 5: {
-          m.destinationLocationId = r.readInt64();
+          m.destinationLocationId = r.readInt64().toString();
           break;
         }
         // field 6: plannedQuantity
         case 6: {
-          m.plannedQuantity = r.readInt64();
+          m.plannedQuantity = r.readInt64().toString();
           break;
         }
         // field 7: state
@@ -8620,22 +8929,22 @@ class InventoryServiceV1StockMove {
         }
         // field 20: tenantId
         case 20: {
-          m.tenantId = r.readInt64();
+          m.tenantId = r.readInt64().toString();
           break;
         }
         // field 100: createdBy
         case 100: {
-          m.createdBy = r.readInt64();
+          m.createdBy = r.readInt64().toString();
           break;
         }
         // field 101: updatedBy
         case 101: {
-          m.updatedBy = r.readInt64();
+          m.updatedBy = r.readInt64().toString();
           break;
         }
         // field 102: deletedBy
         case 102: {
-          m.deletedBy = r.readInt64();
+          m.deletedBy = r.readInt64().toString();
           break;
         }
         // field 200: createdAt
@@ -8684,7 +8993,7 @@ enum InventoryServiceV1StockMove$State {
 }
 
 class InventoryServiceV1GetStockPickingRequest {
-  int? id;
+  String? id;
   String? viewMask;
 
   InventoryServiceV1GetStockPickingRequest({
@@ -8694,14 +9003,14 @@ class InventoryServiceV1GetStockPickingRequest {
 
   factory InventoryServiceV1GetStockPickingRequest.fromJson(Map<String, dynamic> json) {
     return InventoryServiceV1GetStockPickingRequest(
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
       viewMask: json['viewMask'] as String?,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     if (viewMask != null) json['viewMask'] = viewMask;
     return json;
   }
@@ -8727,7 +9036,7 @@ class InventoryServiceV1GetStockPickingRequest {
   ]);
 
   InventoryServiceV1GetStockPickingRequest copyWith({
-    int? id,
+    String? id,
     String? viewMask,
   }) {
     return InventoryServiceV1GetStockPickingRequest(
@@ -8747,7 +9056,7 @@ class InventoryServiceV1GetStockPickingRequest {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 100: viewMask
     final f100 = viewMask;
@@ -8766,7 +9075,7 @@ class InventoryServiceV1GetStockPickingRequest {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         // field 100: viewMask
@@ -8951,7 +9260,7 @@ class InventoryServiceV1CreateStockPickingRequest {
 }
 
 class InventoryServiceV1ConfirmStockPickingRequest {
-  int? id;
+  String? id;
 
   InventoryServiceV1ConfirmStockPickingRequest({
     this.id,
@@ -8959,13 +9268,13 @@ class InventoryServiceV1ConfirmStockPickingRequest {
 
   factory InventoryServiceV1ConfirmStockPickingRequest.fromJson(Map<String, dynamic> json) {
     return InventoryServiceV1ConfirmStockPickingRequest(
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     return json;
   }
 
@@ -8988,7 +9297,7 @@ class InventoryServiceV1ConfirmStockPickingRequest {
   ]);
 
   InventoryServiceV1ConfirmStockPickingRequest copyWith({
-    int? id,
+    String? id,
   }) {
     return InventoryServiceV1ConfirmStockPickingRequest(
       id: id ?? this.id,
@@ -9006,7 +9315,7 @@ class InventoryServiceV1ConfirmStockPickingRequest {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
   }
 
@@ -9020,7 +9329,7 @@ class InventoryServiceV1ConfirmStockPickingRequest {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         default: {
@@ -9034,7 +9343,7 @@ class InventoryServiceV1ConfirmStockPickingRequest {
 }
 
 class InventoryServiceV1ValidateStockPickingRequest {
-  int? id;
+  String? id;
   /// 批次指派：入库腿登记/复用批次（expiry_date 供新建批次）；出库腿指定
   /// 批次（余量校验）。出库未指派时自动按 FEFO（效期升序）拆分扣减。
   List<InventoryServiceV1LotAssignment>? lotAssignments;
@@ -9046,14 +9355,14 @@ class InventoryServiceV1ValidateStockPickingRequest {
 
   factory InventoryServiceV1ValidateStockPickingRequest.fromJson(Map<String, dynamic> json) {
     return InventoryServiceV1ValidateStockPickingRequest(
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
       lotAssignments: (json['lotAssignments'] as List<dynamic>?)?.map((e) => InventoryServiceV1LotAssignment.fromJson(e as Map<String, dynamic>)).toList(),
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     if (lotAssignments != null) json['lotAssignments'] = lotAssignments!.map((e) => e.toJson()).toList();
     return json;
   }
@@ -9079,7 +9388,7 @@ class InventoryServiceV1ValidateStockPickingRequest {
   ]);
 
   InventoryServiceV1ValidateStockPickingRequest copyWith({
-    int? id,
+    String? id,
     List<InventoryServiceV1LotAssignment>? lotAssignments,
   }) {
     return InventoryServiceV1ValidateStockPickingRequest(
@@ -9099,7 +9408,7 @@ class InventoryServiceV1ValidateStockPickingRequest {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: lotAssignments
     final f2 = lotAssignments;
@@ -9118,7 +9427,7 @@ class InventoryServiceV1ValidateStockPickingRequest {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         // field 2: lotAssignments
@@ -9257,7 +9566,7 @@ class InventoryServiceV1LotAssignment {
 }
 
 class InventoryServiceV1CancelStockPickingRequest {
-  int? id;
+  String? id;
 
   InventoryServiceV1CancelStockPickingRequest({
     this.id,
@@ -9265,13 +9574,13 @@ class InventoryServiceV1CancelStockPickingRequest {
 
   factory InventoryServiceV1CancelStockPickingRequest.fromJson(Map<String, dynamic> json) {
     return InventoryServiceV1CancelStockPickingRequest(
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     return json;
   }
 
@@ -9294,7 +9603,7 @@ class InventoryServiceV1CancelStockPickingRequest {
   ]);
 
   InventoryServiceV1CancelStockPickingRequest copyWith({
-    int? id,
+    String? id,
   }) {
     return InventoryServiceV1CancelStockPickingRequest(
       id: id ?? this.id,
@@ -9312,7 +9621,7 @@ class InventoryServiceV1CancelStockPickingRequest {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
   }
 
@@ -9326,7 +9635,7 @@ class InventoryServiceV1CancelStockPickingRequest {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         default: {
@@ -9418,7 +9727,7 @@ class LocationServiceClient {
 
 class InventoryServiceV1ListLocationResponse {
   List<InventoryServiceV1StockLocation>? items;
-  int? total;
+  String? total;
 
   InventoryServiceV1ListLocationResponse({
     this.items,
@@ -9428,14 +9737,14 @@ class InventoryServiceV1ListLocationResponse {
   factory InventoryServiceV1ListLocationResponse.fromJson(Map<String, dynamic> json) {
     return InventoryServiceV1ListLocationResponse(
       items: (json['items'] as List<dynamic>?)?.map((e) => InventoryServiceV1StockLocation.fromJson(e as Map<String, dynamic>)).toList(),
-      total: json['total'] != null ? int.parse(json['total'].toString()) : null,
+      total: json['total'] != null ? json['total'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (items != null) json['items'] = items!.map((e) => e.toJson()).toList();
-    if (total != null) json['total'] = total.toString();
+    if (total != null) json['total'] = total;
     return json;
   }
 
@@ -9461,7 +9770,7 @@ class InventoryServiceV1ListLocationResponse {
 
   InventoryServiceV1ListLocationResponse copyWith({
     List<InventoryServiceV1StockLocation>? items,
-    int? total,
+    String? total,
   }) {
     return InventoryServiceV1ListLocationResponse(
       items: items ?? this.items,
@@ -9485,7 +9794,7 @@ class InventoryServiceV1ListLocationResponse {
     // field 2: total
     final f2 = total;
     if (f2 != null) {
-      w.writeInt64(2, f2);
+      w.writeInt64(2, int.parse(f2));
     }
   }
 
@@ -9504,7 +9813,7 @@ class InventoryServiceV1ListLocationResponse {
         }
         // field 2: total
         case 2: {
-          m.total = r.readInt64();
+          m.total = r.readInt64().toString();
           break;
         }
         default: {
@@ -9520,19 +9829,19 @@ class InventoryServiceV1ListLocationResponse {
 /// 库存位置（借鉴 Odoo stock.location，简化为扁平结构）
 class InventoryServiceV1StockLocation {
   String? createdAt;
-  int? createdBy;
+  String? createdBy;
   String? deletedAt;
-  int? deletedBy;
+  String? deletedBy;
   ///
   /// Behaviors: OPTIONAL
-  int? id;
+  String? id;
   ///
   /// Behaviors: OPTIONAL
   String? name;
   String? remark;
-  int? tenantId;
+  String? tenantId;
   String? updatedAt;
-  int? updatedBy;
+  String? updatedBy;
   ///
   /// Behaviors: OPTIONAL
   InventoryServiceV1StockLocation$Usage? usage;
@@ -9558,15 +9867,15 @@ class InventoryServiceV1StockLocation {
   factory InventoryServiceV1StockLocation.fromJson(Map<String, dynamic> json) {
     return InventoryServiceV1StockLocation(
       createdAt: json['createdAt'] as String?,
-      createdBy: json['createdBy'] != null ? int.parse(json['createdBy'].toString()) : null,
+      createdBy: json['createdBy'] != null ? json['createdBy'].toString() : null,
       deletedAt: json['deletedAt'] as String?,
-      deletedBy: json['deletedBy'] != null ? int.parse(json['deletedBy'].toString()) : null,
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      deletedBy: json['deletedBy'] != null ? json['deletedBy'].toString() : null,
+      id: json['id'] != null ? json['id'].toString() : null,
       name: json['name'] as String?,
       remark: json['remark'] as String?,
-      tenantId: json['tenantId'] != null ? int.parse(json['tenantId'].toString()) : null,
+      tenantId: json['tenantId'] != null ? json['tenantId'].toString() : null,
       updatedAt: json['updatedAt'] as String?,
-      updatedBy: json['updatedBy'] != null ? int.parse(json['updatedBy'].toString()) : null,
+      updatedBy: json['updatedBy'] != null ? json['updatedBy'].toString() : null,
       usage: json['usage'] != null ? InventoryServiceV1StockLocation$Usage.fromString(json['usage'] as String) : null,
       warehouseCode: json['warehouseCode'] as String?,
     );
@@ -9575,15 +9884,15 @@ class InventoryServiceV1StockLocation {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (createdAt != null) json['createdAt'] = createdAt;
-    if (createdBy != null) json['createdBy'] = createdBy.toString();
+    if (createdBy != null) json['createdBy'] = createdBy;
     if (deletedAt != null) json['deletedAt'] = deletedAt;
-    if (deletedBy != null) json['deletedBy'] = deletedBy.toString();
-    if (id != null) json['id'] = id.toString();
+    if (deletedBy != null) json['deletedBy'] = deletedBy;
+    if (id != null) json['id'] = id;
     if (name != null) json['name'] = name;
     if (remark != null) json['remark'] = remark;
-    if (tenantId != null) json['tenantId'] = tenantId.toString();
+    if (tenantId != null) json['tenantId'] = tenantId;
     if (updatedAt != null) json['updatedAt'] = updatedAt;
-    if (updatedBy != null) json['updatedBy'] = updatedBy.toString();
+    if (updatedBy != null) json['updatedBy'] = updatedBy;
     if (usage != null) json['usage'] = usage!.value;
     if (warehouseCode != null) json['warehouseCode'] = warehouseCode;
     return json;
@@ -9631,15 +9940,15 @@ class InventoryServiceV1StockLocation {
 
   InventoryServiceV1StockLocation copyWith({
     String? createdAt,
-    int? createdBy,
+    String? createdBy,
     String? deletedAt,
-    int? deletedBy,
-    int? id,
+    String? deletedBy,
+    String? id,
     String? name,
     String? remark,
-    int? tenantId,
+    String? tenantId,
     String? updatedAt,
-    int? updatedBy,
+    String? updatedBy,
     InventoryServiceV1StockLocation$Usage? usage,
     String? warehouseCode,
   }) {
@@ -9670,7 +9979,7 @@ class InventoryServiceV1StockLocation {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: name
     final f2 = name;
@@ -9695,22 +10004,22 @@ class InventoryServiceV1StockLocation {
     // field 20: tenantId
     final f20 = tenantId;
     if (f20 != null) {
-      w.writeInt64(20, f20);
+      w.writeInt64(20, int.parse(f20));
     }
     // field 100: createdBy
     final f100 = createdBy;
     if (f100 != null) {
-      w.writeInt64(100, f100);
+      w.writeInt64(100, int.parse(f100));
     }
     // field 101: updatedBy
     final f101 = updatedBy;
     if (f101 != null) {
-      w.writeInt64(101, f101);
+      w.writeInt64(101, int.parse(f101));
     }
     // field 102: deletedBy
     final f102 = deletedBy;
     if (f102 != null) {
-      w.writeInt64(102, f102);
+      w.writeInt64(102, int.parse(f102));
     }
     // field 200: createdAt
     final f200 = createdAt;
@@ -9739,7 +10048,7 @@ class InventoryServiceV1StockLocation {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         // field 2: name
@@ -9764,22 +10073,22 @@ class InventoryServiceV1StockLocation {
         }
         // field 20: tenantId
         case 20: {
-          m.tenantId = r.readInt64();
+          m.tenantId = r.readInt64().toString();
           break;
         }
         // field 100: createdBy
         case 100: {
-          m.createdBy = r.readInt64();
+          m.createdBy = r.readInt64().toString();
           break;
         }
         // field 101: updatedBy
         case 101: {
-          m.updatedBy = r.readInt64();
+          m.updatedBy = r.readInt64().toString();
           break;
         }
         // field 102: deletedBy
         case 102: {
-          m.deletedBy = r.readInt64();
+          m.deletedBy = r.readInt64().toString();
           break;
         }
         // field 200: createdAt
@@ -9828,7 +10137,7 @@ enum InventoryServiceV1StockLocation$Usage {
 }
 
 class InventoryServiceV1GetLocationRequest {
-  int? id;
+  String? id;
   String? viewMask;
 
   InventoryServiceV1GetLocationRequest({
@@ -9838,14 +10147,14 @@ class InventoryServiceV1GetLocationRequest {
 
   factory InventoryServiceV1GetLocationRequest.fromJson(Map<String, dynamic> json) {
     return InventoryServiceV1GetLocationRequest(
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
       viewMask: json['viewMask'] as String?,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     if (viewMask != null) json['viewMask'] = viewMask;
     return json;
   }
@@ -9871,7 +10180,7 @@ class InventoryServiceV1GetLocationRequest {
   ]);
 
   InventoryServiceV1GetLocationRequest copyWith({
-    int? id,
+    String? id,
     String? viewMask,
   }) {
     return InventoryServiceV1GetLocationRequest(
@@ -9891,7 +10200,7 @@ class InventoryServiceV1GetLocationRequest {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 100: viewMask
     final f100 = viewMask;
@@ -9910,7 +10219,7 @@ class InventoryServiceV1GetLocationRequest {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         // field 100: viewMask
@@ -9983,7 +10292,7 @@ class StockLotServiceClient {
 
 class InventoryServiceV1ListStockLotResponse {
   List<InventoryServiceV1StockLot>? items;
-  int? total;
+  String? total;
 
   InventoryServiceV1ListStockLotResponse({
     this.items,
@@ -9993,14 +10302,14 @@ class InventoryServiceV1ListStockLotResponse {
   factory InventoryServiceV1ListStockLotResponse.fromJson(Map<String, dynamic> json) {
     return InventoryServiceV1ListStockLotResponse(
       items: (json['items'] as List<dynamic>?)?.map((e) => InventoryServiceV1StockLot.fromJson(e as Map<String, dynamic>)).toList(),
-      total: json['total'] != null ? int.parse(json['total'].toString()) : null,
+      total: json['total'] != null ? json['total'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (items != null) json['items'] = items!.map((e) => e.toJson()).toList();
-    if (total != null) json['total'] = total.toString();
+    if (total != null) json['total'] = total;
     return json;
   }
 
@@ -10026,7 +10335,7 @@ class InventoryServiceV1ListStockLotResponse {
 
   InventoryServiceV1ListStockLotResponse copyWith({
     List<InventoryServiceV1StockLot>? items,
-    int? total,
+    String? total,
   }) {
     return InventoryServiceV1ListStockLotResponse(
       items: items ?? this.items,
@@ -10050,7 +10359,7 @@ class InventoryServiceV1ListStockLotResponse {
     // field 2: total
     final f2 = total;
     if (f2 != null) {
-      w.writeInt64(2, f2);
+      w.writeInt64(2, int.parse(f2));
     }
   }
 
@@ -10069,7 +10378,7 @@ class InventoryServiceV1ListStockLotResponse {
         }
         // field 2: total
         case 2: {
-          m.total = r.readInt64();
+          m.total = r.readInt64().toString();
           break;
         }
         default: {
@@ -10086,13 +10395,13 @@ class InventoryServiceV1ListStockLotResponse {
 /// 登记批号与效期，剩余数量由 move lines 聚合推导，不动 quant 引擎）
 class InventoryServiceV1StockLot {
   String? createdAt;
-  int? createdBy;
+  String? createdBy;
   ///
   /// Behaviors: OPTIONAL
   String? expiryDate;
   ///
   /// Behaviors: OPTIONAL
-  int? id;
+  String? id;
   ///
   /// Behaviors: OPTIONAL
   InventoryServiceV1LotStatus? lotStatus;
@@ -10101,12 +10410,12 @@ class InventoryServiceV1StockLot {
   String? name;
   ///
   /// Behaviors: OPTIONAL
-  int? remainingQuantity;
+  String? remainingQuantity;
   String? remark;
   ///
   /// Behaviors: OPTIONAL
   String? skuCode;
-  int? tenantId;
+  String? tenantId;
 
   InventoryServiceV1StockLot({
     this.createdAt,
@@ -10124,30 +10433,30 @@ class InventoryServiceV1StockLot {
   factory InventoryServiceV1StockLot.fromJson(Map<String, dynamic> json) {
     return InventoryServiceV1StockLot(
       createdAt: json['createdAt'] as String?,
-      createdBy: json['createdBy'] != null ? int.parse(json['createdBy'].toString()) : null,
+      createdBy: json['createdBy'] != null ? json['createdBy'].toString() : null,
       expiryDate: json['expiryDate'] as String?,
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
       lotStatus: json['lotStatus'] != null ? InventoryServiceV1LotStatus.fromString(json['lotStatus'] as String) : null,
       name: json['name'] as String?,
-      remainingQuantity: json['remainingQuantity'] != null ? int.parse(json['remainingQuantity'].toString()) : null,
+      remainingQuantity: json['remainingQuantity'] != null ? json['remainingQuantity'].toString() : null,
       remark: json['remark'] as String?,
       skuCode: json['skuCode'] as String?,
-      tenantId: json['tenantId'] != null ? int.parse(json['tenantId'].toString()) : null,
+      tenantId: json['tenantId'] != null ? json['tenantId'].toString() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (createdAt != null) json['createdAt'] = createdAt;
-    if (createdBy != null) json['createdBy'] = createdBy.toString();
+    if (createdBy != null) json['createdBy'] = createdBy;
     if (expiryDate != null) json['expiryDate'] = expiryDate;
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     if (lotStatus != null) json['lotStatus'] = lotStatus!.value;
     if (name != null) json['name'] = name;
-    if (remainingQuantity != null) json['remainingQuantity'] = remainingQuantity.toString();
+    if (remainingQuantity != null) json['remainingQuantity'] = remainingQuantity;
     if (remark != null) json['remark'] = remark;
     if (skuCode != null) json['skuCode'] = skuCode;
-    if (tenantId != null) json['tenantId'] = tenantId.toString();
+    if (tenantId != null) json['tenantId'] = tenantId;
     return json;
   }
 
@@ -10189,15 +10498,15 @@ class InventoryServiceV1StockLot {
 
   InventoryServiceV1StockLot copyWith({
     String? createdAt,
-    int? createdBy,
+    String? createdBy,
     String? expiryDate,
-    int? id,
+    String? id,
     InventoryServiceV1LotStatus? lotStatus,
     String? name,
-    int? remainingQuantity,
+    String? remainingQuantity,
     String? remark,
     String? skuCode,
-    int? tenantId,
+    String? tenantId,
   }) {
     return InventoryServiceV1StockLot(
       createdAt: createdAt ?? this.createdAt,
@@ -10224,7 +10533,7 @@ class InventoryServiceV1StockLot {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: skuCode
     final f2 = skuCode;
@@ -10244,7 +10553,7 @@ class InventoryServiceV1StockLot {
     // field 5: remainingQuantity
     final f5 = remainingQuantity;
     if (f5 != null) {
-      w.writeInt64(5, f5);
+      w.writeInt64(5, int.parse(f5));
     }
     // field 6: lotStatus
     final f6 = lotStatus;
@@ -10259,12 +10568,12 @@ class InventoryServiceV1StockLot {
     // field 20: tenantId
     final f20 = tenantId;
     if (f20 != null) {
-      w.writeInt64(20, f20);
+      w.writeInt64(20, int.parse(f20));
     }
     // field 100: createdBy
     final f100 = createdBy;
     if (f100 != null) {
-      w.writeInt64(100, f100);
+      w.writeInt64(100, int.parse(f100));
     }
     // field 200: createdAt
     final f200 = createdAt;
@@ -10283,7 +10592,7 @@ class InventoryServiceV1StockLot {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         // field 2: skuCode
@@ -10303,7 +10612,7 @@ class InventoryServiceV1StockLot {
         }
         // field 5: remainingQuantity
         case 5: {
-          m.remainingQuantity = r.readInt64();
+          m.remainingQuantity = r.readInt64().toString();
           break;
         }
         // field 6: lotStatus
@@ -10318,12 +10627,12 @@ class InventoryServiceV1StockLot {
         }
         // field 20: tenantId
         case 20: {
-          m.tenantId = r.readInt64();
+          m.tenantId = r.readInt64().toString();
           break;
         }
         // field 100: createdBy
         case 100: {
-          m.createdBy = r.readInt64();
+          m.createdBy = r.readInt64().toString();
           break;
         }
         // field 200: createdAt
@@ -10446,45 +10755,45 @@ class UserProfileServiceClient {
 class IdentityServiceV1User {
   String? address;
   String? avatar;
-  int? commentCount;
+  String? commentCount;
   String? createdAt;
-  int? createdBy;
+  String? createdBy;
   String? deletedAt;
-  int? deletedBy;
+  String? deletedBy;
   String? description;
   String? email;
-  int? followers;
-  int? following;
+  String? followers;
+  String? following;
   IdentityServiceV1User$Gender? gender;
-  int? id;
+  String? id;
   String? lastLoginAt;
   String? lastLoginIp;
-  int? likeCount;
+  String? likeCount;
   String? lockedUntil;
   String? mobile;
   String? nickname;
-  int? orgUnitId;
-  List<int>? orgUnitIds;
+  String? orgUnitId;
+  List<String>? orgUnitIds;
   String? orgUnitName;
   List<String>? orgUnitNames;
-  int? positionId;
-  List<int>? positionIds;
+  String? positionId;
+  List<String>? positionIds;
   String? positionName;
   List<String>? positionNames;
-  int? postCount;
+  String? postCount;
   String? realname;
   String? region;
   String? remark;
-  int? roleId;
-  List<int>? roleIds;
+  String? roleId;
+  List<String>? roleIds;
   List<String>? roleNames;
   List<String>? roles;
   IdentityServiceV1User$Status? status;
   String? telephone;
-  int? tenantId;
+  String? tenantId;
   String? tenantName;
   String? updatedAt;
-  int? updatedBy;
+  String? updatedBy;
   String? username;
 
   IdentityServiceV1User({
@@ -10536,45 +10845,45 @@ class IdentityServiceV1User {
     return IdentityServiceV1User(
       address: json['address'] as String?,
       avatar: json['avatar'] as String?,
-      commentCount: json['commentCount'] != null ? int.parse(json['commentCount'].toString()) : null,
+      commentCount: json['commentCount'] != null ? json['commentCount'].toString() : null,
       createdAt: json['createdAt'] as String?,
-      createdBy: json['createdBy'] != null ? int.parse(json['createdBy'].toString()) : null,
+      createdBy: json['createdBy'] != null ? json['createdBy'].toString() : null,
       deletedAt: json['deletedAt'] as String?,
-      deletedBy: json['deletedBy'] != null ? int.parse(json['deletedBy'].toString()) : null,
+      deletedBy: json['deletedBy'] != null ? json['deletedBy'].toString() : null,
       description: json['description'] as String?,
       email: json['email'] as String?,
-      followers: json['followers'] != null ? int.parse(json['followers'].toString()) : null,
-      following: json['following'] != null ? int.parse(json['following'].toString()) : null,
+      followers: json['followers'] != null ? json['followers'].toString() : null,
+      following: json['following'] != null ? json['following'].toString() : null,
       gender: json['gender'] != null ? IdentityServiceV1User$Gender.fromString(json['gender'] as String) : null,
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
       lastLoginAt: json['lastLoginAt'] as String?,
       lastLoginIp: json['lastLoginIp'] as String?,
-      likeCount: json['likeCount'] != null ? int.parse(json['likeCount'].toString()) : null,
+      likeCount: json['likeCount'] != null ? json['likeCount'].toString() : null,
       lockedUntil: json['lockedUntil'] as String?,
       mobile: json['mobile'] as String?,
       nickname: json['nickname'] as String?,
-      orgUnitId: json['orgUnitId'] != null ? int.parse(json['orgUnitId'].toString()) : null,
-      orgUnitIds: (json['orgUnitIds'] as List<dynamic>?)?.map((e) => int.parse(e.toString())).toList(),
+      orgUnitId: json['orgUnitId'] != null ? json['orgUnitId'].toString() : null,
+      orgUnitIds: (json['orgUnitIds'] as List<dynamic>?)?.map((e) => e.toString()).toList(),
       orgUnitName: json['orgUnitName'] as String?,
       orgUnitNames: (json['orgUnitNames'] as List<dynamic>?)?.map((e) => e as String).toList(),
-      positionId: json['positionId'] != null ? int.parse(json['positionId'].toString()) : null,
-      positionIds: (json['positionIds'] as List<dynamic>?)?.map((e) => int.parse(e.toString())).toList(),
+      positionId: json['positionId'] != null ? json['positionId'].toString() : null,
+      positionIds: (json['positionIds'] as List<dynamic>?)?.map((e) => e.toString()).toList(),
       positionName: json['positionName'] as String?,
       positionNames: (json['positionNames'] as List<dynamic>?)?.map((e) => e as String).toList(),
-      postCount: json['postCount'] != null ? int.parse(json['postCount'].toString()) : null,
+      postCount: json['postCount'] != null ? json['postCount'].toString() : null,
       realname: json['realname'] as String?,
       region: json['region'] as String?,
       remark: json['remark'] as String?,
-      roleId: json['roleId'] != null ? int.parse(json['roleId'].toString()) : null,
-      roleIds: (json['roleIds'] as List<dynamic>?)?.map((e) => int.parse(e.toString())).toList(),
+      roleId: json['roleId'] != null ? json['roleId'].toString() : null,
+      roleIds: (json['roleIds'] as List<dynamic>?)?.map((e) => e.toString()).toList(),
       roleNames: (json['roleNames'] as List<dynamic>?)?.map((e) => e as String).toList(),
       roles: (json['roles'] as List<dynamic>?)?.map((e) => e as String).toList(),
       status: json['status'] != null ? IdentityServiceV1User$Status.fromString(json['status'] as String) : null,
       telephone: json['telephone'] as String?,
-      tenantId: json['tenantId'] != null ? int.parse(json['tenantId'].toString()) : null,
+      tenantId: json['tenantId'] != null ? json['tenantId'].toString() : null,
       tenantName: json['tenantName'] as String?,
       updatedAt: json['updatedAt'] as String?,
-      updatedBy: json['updatedBy'] != null ? int.parse(json['updatedBy'].toString()) : null,
+      updatedBy: json['updatedBy'] != null ? json['updatedBy'].toString() : null,
       username: json['username'] as String?,
     );
   }
@@ -10583,45 +10892,45 @@ class IdentityServiceV1User {
     final json = <String, dynamic>{};
     if (address != null) json['address'] = address;
     if (avatar != null) json['avatar'] = avatar;
-    if (commentCount != null) json['commentCount'] = commentCount.toString();
+    if (commentCount != null) json['commentCount'] = commentCount;
     if (createdAt != null) json['createdAt'] = createdAt;
-    if (createdBy != null) json['createdBy'] = createdBy.toString();
+    if (createdBy != null) json['createdBy'] = createdBy;
     if (deletedAt != null) json['deletedAt'] = deletedAt;
-    if (deletedBy != null) json['deletedBy'] = deletedBy.toString();
+    if (deletedBy != null) json['deletedBy'] = deletedBy;
     if (description != null) json['description'] = description;
     if (email != null) json['email'] = email;
-    if (followers != null) json['followers'] = followers.toString();
-    if (following != null) json['following'] = following.toString();
+    if (followers != null) json['followers'] = followers;
+    if (following != null) json['following'] = following;
     if (gender != null) json['gender'] = gender!.value;
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     if (lastLoginAt != null) json['lastLoginAt'] = lastLoginAt;
     if (lastLoginIp != null) json['lastLoginIp'] = lastLoginIp;
-    if (likeCount != null) json['likeCount'] = likeCount.toString();
+    if (likeCount != null) json['likeCount'] = likeCount;
     if (lockedUntil != null) json['lockedUntil'] = lockedUntil;
     if (mobile != null) json['mobile'] = mobile;
     if (nickname != null) json['nickname'] = nickname;
-    if (orgUnitId != null) json['orgUnitId'] = orgUnitId.toString();
-    if (orgUnitIds != null) json['orgUnitIds'] = orgUnitIds!.map((e) => e.toString()).toList();
+    if (orgUnitId != null) json['orgUnitId'] = orgUnitId;
+    if (orgUnitIds != null) json['orgUnitIds'] = orgUnitIds;
     if (orgUnitName != null) json['orgUnitName'] = orgUnitName;
     if (orgUnitNames != null) json['orgUnitNames'] = orgUnitNames;
-    if (positionId != null) json['positionId'] = positionId.toString();
-    if (positionIds != null) json['positionIds'] = positionIds!.map((e) => e.toString()).toList();
+    if (positionId != null) json['positionId'] = positionId;
+    if (positionIds != null) json['positionIds'] = positionIds;
     if (positionName != null) json['positionName'] = positionName;
     if (positionNames != null) json['positionNames'] = positionNames;
-    if (postCount != null) json['postCount'] = postCount.toString();
+    if (postCount != null) json['postCount'] = postCount;
     if (realname != null) json['realname'] = realname;
     if (region != null) json['region'] = region;
     if (remark != null) json['remark'] = remark;
-    if (roleId != null) json['roleId'] = roleId.toString();
-    if (roleIds != null) json['roleIds'] = roleIds!.map((e) => e.toString()).toList();
+    if (roleId != null) json['roleId'] = roleId;
+    if (roleIds != null) json['roleIds'] = roleIds;
     if (roleNames != null) json['roleNames'] = roleNames;
     if (roles != null) json['roles'] = roles;
     if (status != null) json['status'] = status!.value;
     if (telephone != null) json['telephone'] = telephone;
-    if (tenantId != null) json['tenantId'] = tenantId.toString();
+    if (tenantId != null) json['tenantId'] = tenantId;
     if (tenantName != null) json['tenantName'] = tenantName;
     if (updatedAt != null) json['updatedAt'] = updatedAt;
-    if (updatedBy != null) json['updatedBy'] = updatedBy.toString();
+    if (updatedBy != null) json['updatedBy'] = updatedBy;
     if (username != null) json['username'] = username;
     return json;
   }
@@ -10729,45 +11038,45 @@ class IdentityServiceV1User {
   IdentityServiceV1User copyWith({
     String? address,
     String? avatar,
-    int? commentCount,
+    String? commentCount,
     String? createdAt,
-    int? createdBy,
+    String? createdBy,
     String? deletedAt,
-    int? deletedBy,
+    String? deletedBy,
     String? description,
     String? email,
-    int? followers,
-    int? following,
+    String? followers,
+    String? following,
     IdentityServiceV1User$Gender? gender,
-    int? id,
+    String? id,
     String? lastLoginAt,
     String? lastLoginIp,
-    int? likeCount,
+    String? likeCount,
     String? lockedUntil,
     String? mobile,
     String? nickname,
-    int? orgUnitId,
-    List<int>? orgUnitIds,
+    String? orgUnitId,
+    List<String>? orgUnitIds,
     String? orgUnitName,
     List<String>? orgUnitNames,
-    int? positionId,
-    List<int>? positionIds,
+    String? positionId,
+    List<String>? positionIds,
     String? positionName,
     List<String>? positionNames,
-    int? postCount,
+    String? postCount,
     String? realname,
     String? region,
     String? remark,
-    int? roleId,
-    List<int>? roleIds,
+    String? roleId,
+    List<String>? roleIds,
     List<String>? roleNames,
     List<String>? roles,
     IdentityServiceV1User$Status? status,
     String? telephone,
-    int? tenantId,
+    String? tenantId,
     String? tenantName,
     String? updatedAt,
-    int? updatedBy,
+    String? updatedBy,
     String? username,
   }) {
     return IdentityServiceV1User(
@@ -10827,12 +11136,12 @@ class IdentityServiceV1User {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: tenantId
     final f2 = tenantId;
     if (f2 != null) {
-      w.writeInt64(2, f2);
+      w.writeInt64(2, int.parse(f2));
     }
     // field 3: tenantName
     final f3 = tenantName;
@@ -10842,12 +11151,12 @@ class IdentityServiceV1User {
     // field 4: orgUnitId
     final f4 = orgUnitId;
     if (f4 != null) {
-      w.writeInt64(4, f4);
+      w.writeInt64(4, int.parse(f4));
     }
     // field 5: orgUnitIds
     final f5 = orgUnitIds;
     if (f5 != null) {
-      w.writePackedVarintList(5, f5);
+      w.writePackedVarintList(5, f5.map(int.parse).toList());
     }
     // field 6: orgUnitName
     final f6 = orgUnitName;
@@ -10862,12 +11171,12 @@ class IdentityServiceV1User {
     // field 8: positionId
     final f8 = positionId;
     if (f8 != null) {
-      w.writeInt64(8, f8);
+      w.writeInt64(8, int.parse(f8));
     }
     // field 9: positionIds
     final f9 = positionIds;
     if (f9 != null) {
-      w.writePackedVarintList(9, f9);
+      w.writePackedVarintList(9, f9.map(int.parse).toList());
     }
     // field 10: positionName
     final f10 = positionName;
@@ -10882,12 +11191,12 @@ class IdentityServiceV1User {
     // field 12: roleId
     final f12 = roleId;
     if (f12 != null) {
-      w.writeInt64(12, f12);
+      w.writeInt64(12, int.parse(f12));
     }
     // field 13: roleIds
     final f13 = roleIds;
     if (f13 != null) {
-      w.writePackedVarintList(13, f13);
+      w.writePackedVarintList(13, f13.map(int.parse).toList());
     }
     // field 14: roles
     final f14 = roles;
@@ -10982,42 +11291,42 @@ class IdentityServiceV1User {
     // field 80: followers
     final f80 = followers;
     if (f80 != null) {
-      w.writeInt64(80, f80);
+      w.writeInt64(80, int.parse(f80));
     }
     // field 81: following
     final f81 = following;
     if (f81 != null) {
-      w.writeInt64(81, f81);
+      w.writeInt64(81, int.parse(f81));
     }
     // field 90: postCount
     final f90 = postCount;
     if (f90 != null) {
-      w.writeInt64(90, f90);
+      w.writeInt64(90, int.parse(f90));
     }
     // field 91: commentCount
     final f91 = commentCount;
     if (f91 != null) {
-      w.writeInt64(91, f91);
+      w.writeInt64(91, int.parse(f91));
     }
     // field 92: likeCount
     final f92 = likeCount;
     if (f92 != null) {
-      w.writeInt64(92, f92);
+      w.writeInt64(92, int.parse(f92));
     }
     // field 100: createdBy
     final f100 = createdBy;
     if (f100 != null) {
-      w.writeInt64(100, f100);
+      w.writeInt64(100, int.parse(f100));
     }
     // field 101: updatedBy
     final f101 = updatedBy;
     if (f101 != null) {
-      w.writeInt64(101, f101);
+      w.writeInt64(101, int.parse(f101));
     }
     // field 102: deletedBy
     final f102 = deletedBy;
     if (f102 != null) {
-      w.writeInt64(102, f102);
+      w.writeInt64(102, int.parse(f102));
     }
     // field 200: createdAt
     final f200 = createdAt;
@@ -11046,12 +11355,12 @@ class IdentityServiceV1User {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         // field 2: tenantId
         case 2: {
-          m.tenantId = r.readInt64();
+          m.tenantId = r.readInt64().toString();
           break;
         }
         // field 3: tenantName
@@ -11061,12 +11370,12 @@ class IdentityServiceV1User {
         }
         // field 4: orgUnitId
         case 4: {
-          m.orgUnitId = r.readInt64();
+          m.orgUnitId = r.readInt64().toString();
           break;
         }
         // field 5: orgUnitIds
         case 5: {
-          m.orgUnitIds = r.readVarintList();
+          m.orgUnitIds = r.readVarintList().map((e) => e.toString()).toList();
           break;
         }
         // field 6: orgUnitName
@@ -11081,12 +11390,12 @@ class IdentityServiceV1User {
         }
         // field 8: positionId
         case 8: {
-          m.positionId = r.readInt64();
+          m.positionId = r.readInt64().toString();
           break;
         }
         // field 9: positionIds
         case 9: {
-          m.positionIds = r.readVarintList();
+          m.positionIds = r.readVarintList().map((e) => e.toString()).toList();
           break;
         }
         // field 10: positionName
@@ -11101,12 +11410,12 @@ class IdentityServiceV1User {
         }
         // field 12: roleId
         case 12: {
-          m.roleId = r.readInt64();
+          m.roleId = r.readInt64().toString();
           break;
         }
         // field 13: roleIds
         case 13: {
-          m.roleIds = r.readVarintList();
+          m.roleIds = r.readVarintList().map((e) => e.toString()).toList();
           break;
         }
         // field 14: roles
@@ -11201,42 +11510,42 @@ class IdentityServiceV1User {
         }
         // field 80: followers
         case 80: {
-          m.followers = r.readInt64();
+          m.followers = r.readInt64().toString();
           break;
         }
         // field 81: following
         case 81: {
-          m.following = r.readInt64();
+          m.following = r.readInt64().toString();
           break;
         }
         // field 90: postCount
         case 90: {
-          m.postCount = r.readInt64();
+          m.postCount = r.readInt64().toString();
           break;
         }
         // field 91: commentCount
         case 91: {
-          m.commentCount = r.readInt64();
+          m.commentCount = r.readInt64().toString();
           break;
         }
         // field 92: likeCount
         case 92: {
-          m.likeCount = r.readInt64();
+          m.likeCount = r.readInt64().toString();
           break;
         }
         // field 100: createdBy
         case 100: {
-          m.createdBy = r.readInt64();
+          m.createdBy = r.readInt64().toString();
           break;
         }
         // field 101: updatedBy
         case 101: {
-          m.updatedBy = r.readInt64();
+          m.updatedBy = r.readInt64().toString();
           break;
         }
         // field 102: deletedBy
         case 102: {
-          m.deletedBy = r.readInt64();
+          m.deletedBy = r.readInt64().toString();
           break;
         }
         // field 200: createdAt
@@ -11311,7 +11620,7 @@ class IdentityServiceV1UpdateUserRequest {
   ///
   /// Behaviors: REQUIRED
   IdentityServiceV1User? data;
-  int? id;
+  String? id;
   String? password;
   String? updateMask;
 
@@ -11327,7 +11636,7 @@ class IdentityServiceV1UpdateUserRequest {
     return IdentityServiceV1UpdateUserRequest(
       allowMissing: json['allowMissing'] as bool?,
       data: json['data'] != null ? IdentityServiceV1User.fromJson(json['data'] as Map<String, dynamic>) : null,
-      id: json['id'] != null ? int.parse(json['id'].toString()) : null,
+      id: json['id'] != null ? json['id'].toString() : null,
       password: json['password'] as String?,
       updateMask: json['updateMask'] as String?,
     );
@@ -11337,7 +11646,7 @@ class IdentityServiceV1UpdateUserRequest {
     final json = <String, dynamic>{};
     if (allowMissing != null) json['allowMissing'] = allowMissing;
     if (data != null) json['data'] = data!.toJson();
-    if (id != null) json['id'] = id.toString();
+    if (id != null) json['id'] = id;
     if (password != null) json['password'] = password;
     if (updateMask != null) json['updateMask'] = updateMask;
     return json;
@@ -11372,7 +11681,7 @@ class IdentityServiceV1UpdateUserRequest {
   IdentityServiceV1UpdateUserRequest copyWith({
     bool? allowMissing,
     IdentityServiceV1User? data,
-    int? id,
+    String? id,
     String? password,
     String? updateMask,
   }) {
@@ -11396,7 +11705,7 @@ class IdentityServiceV1UpdateUserRequest {
     // field 1: id
     final f1 = id;
     if (f1 != null) {
-      w.writeInt64(1, f1);
+      w.writeInt64(1, int.parse(f1));
     }
     // field 2: data
     final f2 = data;
@@ -11430,7 +11739,7 @@ class IdentityServiceV1UpdateUserRequest {
       switch (r.fieldNumber) {
         // field 1: id
         case 1: {
-          m.id = r.readInt64();
+          m.id = r.readInt64().toString();
           break;
         }
         // field 2: data

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
@@ -65,6 +66,26 @@ class DioClientTransport implements ClientTransport {
   }) {
     throw UnimplementedError(
       'duplexStream is not supported by DioClientTransport',
+    );
+  }
+
+  @override
+  Stream<Uint8List> byteStream(
+    String path,
+    TransportMeta meta, {
+    Map<String, String>? headers,
+  }) async* {
+    final resp = await _dio.get<ResponseBody>(
+      path,
+      options: Options(
+        headers: headers,
+        responseType: ResponseType.stream,
+      ),
+    );
+    final body = resp.data;
+    if (body == null) return;
+    yield* body.stream.map(
+      (chunk) => chunk is Uint8List ? chunk : Uint8List.fromList(chunk),
     );
   }
 }

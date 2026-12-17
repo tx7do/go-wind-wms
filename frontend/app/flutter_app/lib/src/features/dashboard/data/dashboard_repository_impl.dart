@@ -1,3 +1,4 @@
+import 'package:go_wind_wms/src/core/utilities/convert.dart';
 import 'package:dio/dio.dart' show DioException;
 import 'package:get_it/get_it.dart' show GetIt;
 
@@ -28,22 +29,22 @@ class DashboardRepositoryImpl implements DashboardRepository {
     try {
       final resp = await _api.stockQuantService.getOverview(
         InventoryServiceV1GetStockQuantOverviewRequest(
-          lowStockThreshold: lowStockThreshold,
+          lowStockThreshold: lowStockThreshold?.toString(),
           lowStockLimit: lowStockLimit,
         ),
       );
       final lowItems = resp.lowStockItems ?? const [];
       return InventoryOverviewInfo(
-        warehouseCount: resp.warehouseCount ?? 0,
-        skuCount: resp.skuCount ?? 0,
-        totalQuantity: resp.totalQuantity ?? 0,
-        movementCount: resp.movementCount ?? 0,
+        warehouseCount: parseInt64(resp.warehouseCount),
+        skuCount: parseInt64(resp.skuCount),
+        totalQuantity: parseInt64(resp.totalQuantity),
+        movementCount: parseInt64(resp.movementCount),
         lowStockItems: [
           for (final item in lowItems)
             LowStockItem(
-              locationId: item.locationId ?? 0,
+              locationId: parseInt64(item.locationId),
               productCode: item.productCode ?? '',
-              quantity: item.quantity ?? 0,
+              quantity: parseInt64(item.quantity),
             ),
         ],
       );
@@ -52,15 +53,6 @@ class DashboardRepositoryImpl implements DashboardRepository {
     }
   }
 
-
-  /// protojson 的 int64 是字符串，兼容两种编码。
-  static int _parseInt(Object? v) {
-    if (v == null) return 0;
-    if (v is int) return v;
-    if (v is String) return int.tryParse(v) ?? 0;
-    if (v is num) return v.toInt();
-    return 0;
-  }
 
   /// 将统一拦截器封装过的 [DioException]（其 `error` 为 [ApiException]）
   /// 映射为领域 [DashboardFailure]。

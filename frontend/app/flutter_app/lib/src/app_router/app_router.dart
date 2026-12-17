@@ -1,8 +1,13 @@
+import 'package:flutter/material.dart' show MaterialPage;
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_wind_wms/src/core/logic/approval_badge/approval_badge_cubit.dart'
+    show ApprovalBadgeCubit, ApprovalBadgeReady, ApprovalBadgeState;
+
 import 'package:go_router/go_router.dart';
 import 'package:get_it/get_it.dart' show GetIt;
 
 import 'package:go_wind_wms/src/core/constants/index.dart' show AppRoutePath;
+import 'package:go_wind_wms/src/core/scan/scan_page.dart';
 import 'package:go_wind_wms/src/core/repositories/user_auth_cache.dart'
     show UserAuthCache;
 import 'package:go_wind_wms/src/core/widgets/not_found_page.dart';
@@ -22,12 +27,20 @@ import 'package:go_wind_wms/src/features/approval/domain/approval_repository.dar
     show ApprovalRepository;
 import 'package:go_wind_wms/src/features/approval/presentation/approval_cubit.dart';
 import 'package:go_wind_wms/src/features/approval/presentation/approval_page.dart';
-import 'package:go_wind_wms/src/features/asn/data/asn_repository_impl.dart';
+import 'package:go_wind_wms/src/features/profile/domain/profile_repository.dart'
+    show ProfileRepository;
+import 'package:go_wind_wms/src/features/profile/presentation/profile_cubit.dart';
+import 'package:go_wind_wms/src/features/profile/presentation/profile_page.dart';
 import 'package:go_wind_wms/src/features/asn/domain/asn_repository.dart';
 import 'package:go_wind_wms/src/features/asn/presentation/asn_cubit.dart';
 import 'package:go_wind_wms/src/features/asn/presentation/asn_detail_page.dart';
 import 'package:go_wind_wms/src/features/asn/presentation/asn_page.dart';
-import 'package:go_wind_wms/src/features/outbound/outbound_page.dart';
+import 'package:go_wind_wms/src/features/outbound/presentation/outbound_cubit.dart';
+import 'package:go_wind_wms/src/features/outbound/presentation/outbound_page.dart';
+import 'package:go_wind_wms/src/features/outbound/domain/outbound_repository.dart'
+    show OutboundRepository;
+import 'package:go_wind_wms/src/core/offline/operation_gateway.dart'
+    show OperationGateway;
 import 'package:go_wind_wms/src/features/wms/domain/wms_repository.dart'
     show WmsRepository;
 import 'package:go_wind_wms/src/features/wms/presentation/wms_cubit.dart';
@@ -56,9 +69,21 @@ GoRouter createAppRouter() {
           child: const LoginPage(),
         ),
       ),
+      // 全屏扫码页：置于 shell 之外，覆盖底部导航；pop 返回扫到的码文本。
+      GoRoute(
+        name: RouteNames.scan,
+        path: AppRoutePath.scan,
+        pageBuilder: (context, state) => MaterialPage(
+          fullscreenDialog: true,
+          child: const ScanPage(),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            HomeShell(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) => BlocProvider<
+          ApprovalBadgeCubit>.value(
+          value: GetIt.instance<ApprovalBadgeCubit>(),
+          child: HomeShell(navigationShell: navigationShell),
+        ),
         branches: [
           StatefulShellBranch(
             routes: [
@@ -103,8 +128,13 @@ GoRouter createAppRouter() {
                   GoRoute(
                     name: RouteNames.outbound,
                     path: 'outbound',
-                    builder: (context, state) =>
-                        const OutboundPage(),
+                    builder: (context, state) => BlocProvider(
+                      create: (_) => OutboundCubit(
+                        GetIt.instance<OutboundRepository>(),
+                        GetIt.instance<OperationGateway>(),
+                      ),
+                      child: const OutboundPage(),
+                    ),
                   ),
                   GoRoute(
                     name: RouteNames.asn,
@@ -112,6 +142,7 @@ GoRouter createAppRouter() {
                     builder: (context, state) => BlocProvider(
                       create: (_) => AsnCubit(
                         GetIt.instance<AsnRepository>(),
+                        GetIt.instance<OperationGateway>(),
                       )..load(),
                       child: const AsnPage(),
                     ),
@@ -127,6 +158,7 @@ GoRouter createAppRouter() {
                           return BlocProvider(
                             create: (_) => AsnCubit(
                               GetIt.instance<AsnRepository>(),
+                              GetIt.instance<OperationGateway>(),
                             ),
                             child: AsnDetailPage(asnId: id),
                           );
@@ -135,6 +167,21 @@ GoRouter createAppRouter() {
                     ],
                   ),
                 ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                name: RouteNames.profile,
+                path: AppRoutePath.profile,
+                builder: (context, state) => BlocProvider(
+                  create: (_) => ProfileCubit(
+                    GetIt.instance<ProfileRepository>(),
+                    GetIt.instance<AuthRepository>(),
+                  )..load(),
+                  child: const ProfilePage(),
+                ),
               ),
             ],
           ),

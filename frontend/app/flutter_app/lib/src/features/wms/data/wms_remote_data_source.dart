@@ -1,3 +1,4 @@
+import 'package:go_wind_wms/src/core/utilities/convert.dart';
 import 'package:go_wind_wms/generated/api/app/service/v1/index.dart'
     show
         ApiClient,
@@ -82,10 +83,10 @@ class WmsRemoteDataSource {
       pickingType: InventoryServiceV1StockPicking$PickingType.internal,
       moves: [
         InventoryServiceV1StockMove(
-          sourceLocationId: sourceLocationId,
-          destinationLocationId: destinationLocationId,
+          sourceLocationId: '$sourceLocationId',
+          destinationLocationId: '$destinationLocationId',
           productCode: draft.productCode,
-          plannedQuantity: draft.plannedQuantity,
+          plannedQuantity: '${draft.plannedQuantity}',
         ),
       ],
     );
@@ -98,10 +99,10 @@ class WmsRemoteDataSource {
       throw StateError('created picking missing id');
     }
     await _stockPickings.confirm(
-      InventoryServiceV1ConfirmStockPickingRequest(id: id),
+      InventoryServiceV1ConfirmStockPickingRequest(id: '$id'),
     );
     await _stockPickings.validate(
-      InventoryServiceV1ValidateStockPickingRequest(id: id),
+      InventoryServiceV1ValidateStockPickingRequest(id: '$id'),
     );
   }
 
@@ -137,7 +138,7 @@ class WmsRemoteDataSource {
       moves: [
         InventoryServiceV1StockMove(
           productCode: draft.productCode,
-          plannedQuantity: draft.diff,
+          plannedQuantity: '${draft.diff}',
         ),
       ],
     );
@@ -150,10 +151,10 @@ class WmsRemoteDataSource {
       throw StateError('created picking missing id');
     }
     await _stockPickings.confirm(
-      InventoryServiceV1ConfirmStockPickingRequest(id: id),
+      InventoryServiceV1ConfirmStockPickingRequest(id: '$id'),
     );
     await _stockPickings.validate(
-      InventoryServiceV1ValidateStockPickingRequest(id: id),
+      InventoryServiceV1ValidateStockPickingRequest(id: '$id'),
     );
   }
 
@@ -164,7 +165,7 @@ class WmsRemoteDataSource {
     );
     final items = resp.items ?? const <InventoryServiceV1Warehouse>[];
     for (final w in items) {
-      if (w.code == warehouseCode) return w.receivingLocationId;
+      if (w.code == warehouseCode) return parseInt64OrNull(w.receivingLocationId);
     }
     return null;
   }

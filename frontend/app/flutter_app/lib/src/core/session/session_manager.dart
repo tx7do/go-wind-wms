@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:get_it/get_it.dart' show GetIt;
 
+import 'package:go_wind_wms/src/core/transport/sse/sse_client.dart' show SseClient;
 import 'package:go_wind_wms/src/core/repositories/user_auth_cache.dart'
     show UserAuthCache;
 import 'package:go_wind_wms/src/features/auth/domain/auth_failure.dart'
@@ -56,10 +57,20 @@ class SessionManager {
       await _auth.refresh();
       // 新令牌已写入缓存（含新过期时间），按新过期时间重新调度。
       _reschedule();
+      // SSE 连接携带的是旧令牌，换新后必须重连，否则会被鉴权踢掉。
+      _reconnectSse();
     } on AuthFailure {
       await _cache.clearTokens();
     } catch (_) {
       await _cache.clearTokens();
+    }
+  }
+
+  /// 令牌刷新后让 SSE 换新凭证（未接入时静默跳过）。
+  void _reconnectSse() {
+    final getIt = GetIt.instance;
+    if (getIt.isRegistered<SseClient>()) {
+      getIt<SseClient>().reconnect();
     }
   }
 }

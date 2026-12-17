@@ -6,7 +6,6 @@ import 'package:go_wind_wms/generated/l10n.dart';
 import 'package:go_wind_wms/src/core/constants/router_paths.dart';
 import 'package:go_wind_wms/src/features/asn/presentation/asn_cubit.dart';
 import 'package:go_wind_wms/src/features/asn/presentation/asn_state.dart';
-import 'package:go_wind_wms/src/features/asn/domain/asn_models.dart';
 
 /// ASN 到货通知页（PDA 入库链入口）。
 ///
@@ -68,7 +67,11 @@ class _AsnPageState extends State<AsnPage> {
                   focusNode: _focusNode,
                   decoration: InputDecoration(
                     labelText: loc.asnScanHint,
-                    prefixIcon: const Icon(Icons.qr_code_scanner),
+                    prefixIcon: IconButton(
+                      icon: const Icon(Icons.qr_code_scanner),
+                      tooltip: loc.asnScanHint,
+                      onPressed: () => _scanNumber(context),
+                    ),
                     suffixIcon: IconButton(
                       icon: const Icon(Icons.search),
                       onPressed: () => _lookup(context),
@@ -91,6 +94,15 @@ class _AsnPageState extends State<AsnPage> {
     if (number.isEmpty) return;
     FocusScope.of(context).unfocus();
     context.read<AsnCubit>().lookupByNumber(number);
+  }
+
+  /// 扫单号：扫码结果回填输入框并直接查单。
+  Future<void> _scanNumber(BuildContext context) async {
+    final code = await context.push<String>(AppRoutePath.scan);
+    if (code == null || code.isEmpty || !context.mounted) return;
+    _numberController.text = code;
+    _focusNode.requestFocus();
+    _lookup(context);
   }
 
   Widget _buildBody(BuildContext context, S loc, AsnState state) {

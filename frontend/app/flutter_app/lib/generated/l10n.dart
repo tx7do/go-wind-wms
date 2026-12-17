@@ -244,6 +244,11 @@ class S {
     return Intl.message('仓储', name: 'navWms', desc: '', args: []);
   }
 
+  /// `我的`
+  String get navProfile {
+    return Intl.message('我的', name: 'navProfile', desc: '', args: []);
+  }
+
   /// `模块开发中`
   String get comingSoon {
     return Intl.message('模块开发中', name: 'comingSoon', desc: '', args: []);
@@ -252,6 +257,101 @@ class S {
   /// `加载失败`
   String get loadFailed {
     return Intl.message('加载失败', name: 'loadFailed', desc: '', args: []);
+  }
+
+  /// `同步失败的作业`
+  String get offlineFailedTitle {
+    return Intl.message('同步失败的作业', name: 'offlineFailedTitle', desc: '', args: []);
+  }
+
+  /// `没有失败的作业`
+  String get offlineFailedEmpty {
+    return Intl.message('没有失败的作业', name: 'offlineFailedEmpty', desc: '', args: []);
+  }
+
+  /// `重新排队`
+  String get offlineFailedRetry {
+    return Intl.message('重新排队', name: 'offlineFailedRetry', desc: '', args: []);
+  }
+
+  /// `丢弃`
+  String get offlineFailedDiscard {
+    return Intl.message('丢弃', name: 'offlineFailedDiscard', desc: '', args: []);
+  }
+
+  /// `被服务端拒绝的作业不会自动重试，请确认后重新排队或丢弃。`
+  String get offlineFailedHint {
+    return Intl.message('被服务端拒绝的作业不会自动重试，请确认后重新排队或丢弃。', name: 'offlineFailedHint', desc: '', args: []);
+  }
+
+  /// `库内移库`
+  String get offlineOpInternalTransfer {
+    return Intl.message('库内移库', name: 'offlineOpInternalTransfer', desc: '', args: []);
+  }
+
+  /// `盘点`
+  String get offlineOpStocktake {
+    return Intl.message('盘点', name: 'offlineOpStocktake', desc: '', args: []);
+  }
+
+  /// `收货`
+  String get offlineOpAsnReceive {
+    return Intl.message('收货', name: 'offlineOpAsnReceive', desc: '', args: []);
+  }
+
+  /// `上架`
+  String get offlineOpAsnPutaway {
+    return Intl.message('上架', name: 'offlineOpAsnPutaway', desc: '', args: []);
+  }
+
+  /// `宣告到货`
+  String get offlineOpAsnAnnounce {
+    return Intl.message(
+      '宣告到货',
+      name: 'offlineOpAsnAnnounce',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `取消单据`
+  String get offlineOpAsnCancel {
+    return Intl.message(
+      '取消单据',
+      name: 'offlineOpAsnCancel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `完结单据`
+  String get offlineOpAsnClose {
+    return Intl.message(
+      '完结单据',
+      name: 'offlineOpAsnClose',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `出库确认`
+  String get offlineOpOutboundConfirm {
+    return Intl.message('出库确认', name: 'offlineOpOutboundConfirm', desc: '', args: []);
+  }
+
+  /// `出库校验`
+  String get offlineOpOutboundValidate {
+    return Intl.message('出库校验', name: 'offlineOpOutboundValidate', desc: '', args: []);
+  }
+
+  /// `确认丢弃这条作业？`
+  String get offlineDiscardConfirm {
+    return Intl.message('确认丢弃这条作业？', name: 'offlineDiscardConfirm', desc: '', args: []);
+  }
+
+  /// `查看失败`
+  String get offlineViewFailed {
+    return Intl.message('查看失败', name: 'offlineViewFailed', desc: '', args: []);
   }
 
   /// `重试`
@@ -729,6 +829,31 @@ class S {
     return Intl.message('网络异常，请稍后重试', name: 'asnNetwork', desc: '', args: []);
   }
 
+  /// `有 {count} 条离线作业待同步`
+  String offlinePending(int count) {
+    return Intl.message(
+      '有 $count 条离线作业待同步',
+      name: 'offlinePending',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `重试`
+  String get offlineRetryNow {
+    return Intl.message('重试', name: 'offlineRetryNow', desc: '', args: []);
+  }
+
+  /// `网络不可用，已存入离线队列，恢复后自动补传`
+  String get offlineQueued {
+    return Intl.message(
+      '网络不可用，已存入离线队列，恢复后自动补传',
+      name: 'offlineQueued',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `操作失败，请稍后重试`
   String get asnUnknown {
     return Intl.message('操作失败，请稍后重试', name: 'asnUnknown', desc: '', args: []);
@@ -789,6 +914,21 @@ class S {
     return Intl.message('质检通过', name: 'asnQcPass', desc: '', args: []);
   }
 
+  /// `待检`
+  String get asnQcPending {
+    return Intl.message('待检', name: 'asnQcPending', desc: '', args: []);
+  }
+
+  /// `未通过质检的行不在此列，需回收货环节改为通过后再上架`
+  String get asnPutawayQcPendingHint {
+    return Intl.message(
+      '未通过质检的行不在此列，需回收货环节改为通过后再上架',
+      name: 'asnPutawayQcPendingHint',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `质检不合格`
   String get asnQcFail {
     return Intl.message('质检不合格', name: 'asnQcFail', desc: '', args: []);
@@ -802,6 +942,36 @@ class S {
   /// `收货`
   String get asnActionReceive {
     return Intl.message('收货', name: 'asnActionReceive', desc: '', args: []);
+  }
+
+  /// `更多操作`
+  String get asnMoreActions {
+    return Intl.message('更多操作', name: 'asnMoreActions', desc: '', args: []);
+  }
+
+  /// `宣告到货`
+  String get asnActionAnnounce {
+    return Intl.message('宣告到货', name: 'asnActionAnnounce', desc: '', args: []);
+  }
+
+  /// `完结`
+  String get asnActionClose {
+    return Intl.message('完结', name: 'asnActionClose', desc: '', args: []);
+  }
+
+  /// `取消单据`
+  String get asnActionCancel {
+    return Intl.message('取消单据', name: 'asnActionCancel', desc: '', args: []);
+  }
+
+  /// `确认对单据 {number} 执行「{action}」？`
+  String asnActionConfirm(String action, String number) {
+    return Intl.message(
+      '确认对单据 $number 执行「$action」？',
+      name: 'asnActionConfirm',
+      desc: '',
+      args: [action, number],
+    );
   }
 
   /// `上架`
@@ -839,6 +1009,36 @@ class S {
     return Intl.message(
       '请先填写收货数量',
       name: 'asnNothingToReceive',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `已达本行上限`
+  String get asnQtyAtLimit {
+    return Intl.message(
+      '已达本行上限',
+      name: 'asnQtyAtLimit',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `扫到的 SKU 不在本单中`
+  String get asnSkuNotInOrder {
+    return Intl.message(
+      '扫到的 SKU 不在本单中',
+      name: 'asnSkuNotInOrder',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `扫码 +1`
+  String get scanQtyAddOne {
+    return Intl.message(
+      '扫码 +1',
+      name: 'scanQtyAddOne',
       desc: '',
       args: [],
     );
@@ -924,6 +1124,16 @@ class S {
     );
   }
 
+  /// `扫到的库位不在可选列表中`
+  String get asnLocationNotFound {
+    return Intl.message(
+      '扫到的库位不在可选列表中',
+      name: 'asnLocationNotFound',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `上架成功，已生成上架拣货单`
   String get asnPutawaySuccess {
     return Intl.message(
@@ -944,6 +1154,36 @@ class S {
     return Intl.message(
       '扫描/输入拣货单号',
       name: 'outboundScanHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `扫码`
+  String get scanTitle {
+    return Intl.message('扫码', name: 'scanTitle', desc: '', args: []);
+  }
+
+  /// `手电筒`
+  String get scanTorch {
+    return Intl.message('手电筒', name: 'scanTorch', desc: '', args: []);
+  }
+
+  /// `将条码对准取景框`
+  String get scanHintCenter {
+    return Intl.message(
+      '将条码对准取景框',
+      name: 'scanHintCenter',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `手动输入条码`
+  String get scanManualHint {
+    return Intl.message(
+      '手动输入条码',
+      name: 'scanManualHint',
       desc: '',
       args: [],
     );
@@ -1009,6 +1249,86 @@ class S {
     return Intl.message('确认拣货', name: 'outboundConfirm', desc: '', args: []);
   }
 
+  /// `出库单列表`
+  String get outboundList {
+    return Intl.message('出库单列表', name: 'outboundList', desc: '', args: []);
+  }
+
+  /// `新建出库单`
+  String get outboundCreate {
+    return Intl.message('新建出库单', name: 'outboundCreate', desc: '', args: []);
+  }
+
+  /// `暂无出库单`
+  String get outboundEmpty {
+    return Intl.message('暂无出库单', name: 'outboundEmpty', desc: '', args: []);
+  }
+
+  /// `行`
+  String get outboundLineCount {
+    return Intl.message('行', name: 'outboundLineCount', desc: '', args: []);
+  }
+
+  /// `出库单已创建`
+  String get outboundCreated {
+    return Intl.message('出库单已创建', name: 'outboundCreated', desc: '', args: []);
+  }
+
+  /// `草稿`
+  String get outboundStateDraft {
+    return Intl.message('草稿', name: 'outboundStateDraft', desc: '', args: []);
+  }
+
+  /// `已确认`
+  String get outboundStateConfirmed {
+    return Intl.message('已确认', name: 'outboundStateConfirmed', desc: '', args: []);
+  }
+
+  /// `已完成`
+  String get outboundStateDone {
+    return Intl.message('已完成', name: 'outboundStateDone', desc: '', args: []);
+  }
+
+  /// `已取消`
+  String get outboundStateCancelled {
+    return Intl.message('已取消', name: 'outboundStateCancelled', desc: '', args: []);
+  }
+
+  /// `出库仓库`
+  String get outboundPickWarehouse {
+    return Intl.message('出库仓库', name: 'outboundPickWarehouse', desc: '', args: []);
+  }
+
+  /// `客户编码`
+  String get outboundPartner {
+    return Intl.message('客户编码', name: 'outboundPartner', desc: '', args: []);
+  }
+
+  /// `添加商品行`
+  String get outboundAddLine {
+    return Intl.message('添加商品行', name: 'outboundAddLine', desc: '', args: []);
+  }
+
+  /// `商品编码`
+  String get outboundProduct {
+    return Intl.message('商品编码', name: 'outboundProduct', desc: '', args: []);
+  }
+
+  /// `数量`
+  String get outboundQuantity {
+    return Intl.message('数量', name: 'outboundQuantity', desc: '', args: []);
+  }
+
+  /// `创建`
+  String get outboundSubmitCreate {
+    return Intl.message('创建', name: 'outboundSubmitCreate', desc: '', args: []);
+  }
+
+  /// `删除该行`
+  String get outboundRemoveLine {
+    return Intl.message('删除该行', name: 'outboundRemoveLine', desc: '', args: []);
+  }
+
   /// `校验出库`
   String get outboundValidate {
     return Intl.message('校验出库', name: 'outboundValidate', desc: '', args: []);
@@ -1032,6 +1352,281 @@ class S {
       desc: '',
       args: [],
     );
+  }
+
+  /// `扫到的 SKU 不在本单中`
+  String get outboundSkuNotInOrder {
+    return Intl.message(
+      '扫到的 SKU 不在本单中',
+      name: 'outboundSkuNotInOrder',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `请先扫码核对一行`
+  String get outboundSelectLineFirst {
+    return Intl.message(
+      '请先扫码核对一行',
+      name: 'outboundSelectLineFirst',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `批次已登记`
+  String get outboundLotAdded {
+    return Intl.message('批次已登记', name: 'outboundLotAdded', desc: '', args: []);
+  }
+
+  /// `该批次已登记过`
+  String get outboundLotDuplicated {
+    return Intl.message(
+      '该批次已登记过',
+      name: 'outboundLotDuplicated',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `还有未核对的行`
+  String get outboundUnverifiedLines {
+    return Intl.message(
+      '还有未核对的行',
+      name: 'outboundUnverifiedLines',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `已核对 `
+  String get outboundVerifiedPrefix {
+    return Intl.message(
+      '已核对 ',
+      name: 'outboundVerifiedPrefix',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `批次 `
+  String get outboundLotPrefix {
+    return Intl.message('批次 ', name: 'outboundLotPrefix', desc: '', args: []);
+  }
+
+  /// `批次号`
+  String get outboundLotHint {
+    return Intl.message('批次号', name: 'outboundLotHint', desc: '', args: []);
+  }
+
+  /// `登记`
+  String get outboundRegister {
+    return Intl.message('登记', name: 'outboundRegister', desc: '', args: []);
+  }
+
+  /// `仍有行未扫码核对，确定继续校验扣减？`
+  String get outboundUnverifiedBody {
+    return Intl.message(
+      '仍有行未扫码核对，确定继续校验扣减？',
+      name: 'outboundUnverifiedBody',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `我的`
+  String get profileTitle {
+    return Intl.message('我的', name: 'profileTitle', desc: '', args: []);
+  }
+
+  /// `加载失败`
+  String get profileLoadFailed {
+    return Intl.message('加载失败', name: 'profileLoadFailed', desc: '', args: []);
+  }
+
+  /// `退出登录`
+  String get profileLogout {
+    return Intl.message('退出登录', name: 'profileLogout', desc: '', args: []);
+  }
+
+  /// `租户`
+  String get profileTenant {
+    return Intl.message('租户', name: 'profileTenant', desc: '', args: []);
+  }
+
+  /// `真实姓名`
+  String get profileRealname {
+    return Intl.message('真实姓名', name: 'profileRealname', desc: '', args: []);
+  }
+
+  /// `昵称`
+  String get profileNickname {
+    return Intl.message('昵称', name: 'profileNickname', desc: '', args: []);
+  }
+
+  /// `性别`
+  String get profileGender {
+    return Intl.message('性别', name: 'profileGender', desc: '', args: []);
+  }
+
+  /// `男`
+  String get profileGenderMale {
+    return Intl.message('男', name: 'profileGenderMale', desc: '', args: []);
+  }
+
+  /// `女`
+  String get profileGenderFemale {
+    return Intl.message('女', name: 'profileGenderFemale', desc: '', args: []);
+  }
+
+  /// `保密`
+  String get profileGenderSecret {
+    return Intl.message('保密', name: 'profileGenderSecret', desc: '', args: []);
+  }
+
+  /// `手机号`
+  String get profileContactPhone {
+    return Intl.message('手机号', name: 'profileContactPhone', desc: '', args: []);
+  }
+
+  /// `邮箱`
+  String get profileContactEmail {
+    return Intl.message('邮箱', name: 'profileContactEmail', desc: '', args: []);
+  }
+
+  /// `绑定手机号`
+  String get profileBindPhone {
+    return Intl.message('绑定手机号', name: 'profileBindPhone', desc: '', args: []);
+  }
+
+  /// `绑定邮箱`
+  String get profileBindEmail {
+    return Intl.message('绑定邮箱', name: 'profileBindEmail', desc: '', args: []);
+  }
+
+  /// `部门`
+  String get profileOrg {
+    return Intl.message('部门', name: 'profileOrg', desc: '', args: []);
+  }
+
+  /// `岗位`
+  String get profilePosition {
+    return Intl.message('岗位', name: 'profilePosition', desc: '', args: []);
+  }
+
+  /// `角色`
+  String get profileRoles {
+    return Intl.message('角色', name: 'profileRoles', desc: '', args: []);
+  }
+
+  /// `上次登录`
+  String get profileLastLogin {
+    return Intl.message('上次登录', name: 'profileLastLogin', desc: '', args: []);
+  }
+
+  /// `修改密码`
+  String get profileChangePassword {
+    return Intl.message('修改密码', name: 'profileChangePassword', desc: '', args: []);
+  }
+
+  /// `原密码`
+  String get profileOldPassword {
+    return Intl.message('原密码', name: 'profileOldPassword', desc: '', args: []);
+  }
+
+  /// `新密码`
+  String get profileNewPassword {
+    return Intl.message('新密码', name: 'profileNewPassword', desc: '', args: []);
+  }
+
+  /// `确认新密码`
+  String get profileConfirmPassword {
+    return Intl.message('确认新密码', name: 'profileConfirmPassword', desc: '', args: []);
+  }
+
+  /// `两次输入的新密码不一致`
+  String get profilePasswordMismatch {
+    return Intl.message('两次输入的新密码不一致', name: 'profilePasswordMismatch', desc: '', args: []);
+  }
+
+  /// `密码已修改`
+  String get profilePasswordChanged {
+    return Intl.message('密码已修改', name: 'profilePasswordChanged', desc: '', args: []);
+  }
+
+  /// `验证码`
+  String get profileVerificationCode {
+    return Intl.message('验证码', name: 'profileVerificationCode', desc: '', args: []);
+  }
+
+  /// `发送验证码`
+  String get profileSendCode {
+    return Intl.message('发送验证码', name: 'profileSendCode', desc: '', args: []);
+  }
+
+  /// `验证码已发送`
+  String get profileCodeSent {
+    return Intl.message('验证码已发送', name: 'profileCodeSent', desc: '', args: []);
+  }
+
+  /// `拍照`
+  String get profileCamera {
+    return Intl.message('拍照', name: 'profileCamera', desc: '', args: []);
+  }
+
+  /// `从相册选择`
+  String get profileGallery {
+    return Intl.message('从相册选择', name: 'profileGallery', desc: '', args: []);
+  }
+
+  /// `删除头像`
+  String get profileDeleteAvatar {
+    return Intl.message('删除头像', name: 'profileDeleteAvatar', desc: '', args: []);
+  }
+
+  /// `已绑定`
+  String get profileContactBound {
+    return Intl.message('已绑定', name: 'profileContactBound', desc: '', args: []);
+  }
+
+  /// `未绑定`
+  String get profileUnbound {
+    return Intl.message('未绑定', name: 'profileUnbound', desc: '', args: []);
+  }
+
+  /// `保存`
+  String get profileSave {
+    return Intl.message('保存', name: 'profileSave', desc: '', args: []);
+  }
+
+  /// `已保存`
+  String get profileSaved {
+    return Intl.message('已保存', name: 'profileSaved', desc: '', args: []);
+  }
+
+  /// `更新失败`
+  String get profileUpdateFailed {
+    return Intl.message('更新失败', name: 'profileUpdateFailed', desc: '', args: []);
+  }
+
+  /// `输入有误`
+  String get profileInvalidInput {
+    return Intl.message('输入有误', name: 'profileInvalidInput', desc: '', args: []);
+  }
+
+  /// `网络异常`
+  String get profileNetwork {
+    return Intl.message('网络异常', name: 'profileNetwork', desc: '', args: []);
+  }
+
+  /// `登录已过期，请重新登录`
+  String get profileUnauthorized {
+    return Intl.message('登录已过期，请重新登录', name: 'profileUnauthorized', desc: '', args: []);
+  }
+
+  /// `确定要退出登录吗？`
+  String get profileLogoutConfirm {
+    return Intl.message('确定要退出登录吗？', name: 'profileLogoutConfirm', desc: '', args: []);
   }
 
   /// `效期（YYYY-MM-DD）`

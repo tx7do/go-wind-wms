@@ -1,3 +1,4 @@
+import 'package:go_wind_wms/src/core/utilities/convert.dart';
 import 'package:go_wind_wms/generated/api/app/service/v1/index.dart'
     show
         AsnServiceV1Asn,
@@ -33,7 +34,7 @@ class AsnInfo {
 
   factory AsnInfo.fromDto(AsnServiceV1Asn dto) {
     return AsnInfo(
-      id: dto.id ?? 0,
+      id: parseInt64(dto.id),
       asnNumber: dto.asnNumber ?? '',
       warehouseCode: dto.warehouseCode ?? '',
       partnerCode: dto.partnerCode ?? '',
@@ -75,11 +76,11 @@ class AsnLineInfo {
 
   factory AsnLineInfo.fromDto(AsnServiceV1AsnLine dto) {
     return AsnLineInfo(
-      id: dto.id ?? 0,
+      id: parseInt64(dto.id),
       skuCode: dto.skuCode ?? '',
-      expectedQty: dto.expectedQty ?? 0,
-      receivedQty: dto.receivedQty ?? 0,
-      putawayQty: dto.putawayQty ?? 0,
+      expectedQty: parseInt64(dto.expectedQty),
+      receivedQty: parseInt64(dto.receivedQty),
+      putawayQty: parseInt64(dto.putawayQty),
       qcStatus: dto.qcStatus,
       lotName: dto.lotName,
     );
@@ -135,6 +136,6 @@ class LocationInfo {
   const LocationInfo({required this.id, required this.name});
 
   factory LocationInfo.fromDto(InventoryServiceV1StockLocation dto) {
-    return LocationInfo(id: dto.id ?? 0, name: dto.name ?? '');
+    return LocationInfo(id: parseInt64(dto.id), name: dto.name ?? '');
   }
 }

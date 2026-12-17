@@ -23,4 +23,13 @@ abstract class AsnRepository {
 
   /// 拉取库位列表（上架目标库位选择；调用方过滤 INTERNAL）。
   Future<List<LocationInfo>> listLocations({int limit = 500});
+
+  /// 宣告到货（DRAFT → ANNOUNCED；之后明细锁定、可开始收货）。
+  Future<void> announce(int id);
+
+  /// 取消到货通知单（ANNOUNCED/RECEIVING → CANCELLED）。
+  Future<void> cancel(int id);
+
+  /// 完结到货通知单（→ COMPLETED 终态；允许短收完结）。
+  Future<void> close(int id);
 }

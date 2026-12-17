@@ -9,4 +9,6 @@ class AppRoutePath {
   static const asn = '/wms/asn';
   static const outbound = '/wms/outbound';
   static const asnDetail = '/wms/asn/detail/';
+  static const scan = '/scan';
+  static const profile = '/profile';
 }

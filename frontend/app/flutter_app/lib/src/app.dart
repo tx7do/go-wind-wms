@@ -11,6 +11,8 @@ import 'package:go_wind_wms/generated/l10n.dart' as l10n;
 
 import 'package:go_wind_wms/src/core/extensions/app_localizations_context.dart';
 import 'package:go_wind_wms/src/core/constants/breakpoints.dart';
+import 'package:go_wind_wms/src/core/offline/offline_banner.dart'
+    show OfflineBanner;
 import 'package:go_wind_wms/src/core/themes/index.dart' as theme;
 import 'package:go_wind_wms/src/core/utilities/logger.dart' show debug;
 
@@ -89,7 +91,16 @@ class _ERPAppState extends State<ERPApp> {
       builder: (context, routerChild) {
         // EasyLoading 作为路由的外部包装
         final easyLoadingBuilder = EasyLoading.init();
-        return easyLoadingBuilder(context, routerChild);
+        // 离线积压横幅贴顶：用 Column 包在路由之外，有积压才占位。
+        return easyLoadingBuilder(
+          context,
+          Column(
+            children: [
+              const OfflineBanner(),
+              Expanded(child: routerChild ?? const SizedBox.shrink()),
+            ],
+          ),
+        );
       },
       localizationsDelegates: [
         GlobalMaterialLocalizations.delegate,

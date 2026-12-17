@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:go_router/go_router.dart';
 
+import 'package:go_wind_wms/src/core/logic/approval_badge/approval_badge_cubit.dart'
+    show approvalRefreshSignal;
 import 'package:go_wind_wms/generated/l10n.dart';
-import 'package:go_wind_wms/src/core/constants/router_paths.dart';
 import 'package:go_wind_wms/src/features/approval/domain/approval_models.dart';
 import 'package:go_wind_wms/src/features/approval/presentation/approval_cubit.dart';
 import 'package:go_wind_wms/src/features/dict/domain/dict_failure.dart';
@@ -51,6 +51,21 @@ class _ApprovalBodyState extends State<_ApprovalBody> {
   void initState() {
     super.initState();
     _loadDictEntries();
+    // SSE/轮询拉到的审批变更经全局信号通知，列表页监听后重拉。
+    approvalRefreshSignal.addListener(_onRefreshSignal);
+  }
+
+  @override
+  void dispose() {
+    approvalRefreshSignal.removeListener(_onRefreshSignal);
+    super.dispose();
+  }
+
+  void _onRefreshSignal() {
+    if (!mounted) return;
+    final cubit = context.read<ApprovalCubit>();
+    final state = cubit.state;
+    cubit.load(state is ApprovalReady ? state.filter : ApprovalFilter.all);
   }
 
   Future<void> _loadDictEntries() async {

@@ -40,3 +40,22 @@ bool parseBool(String s) {
 Map protoToMap(GeneratedMessage msg) {
   return json.decode(json.encode(msg.toProto3Json()));
 }
+
+/// protojson 的 int64 一律编码为字符串（超过 JS 安全整数范围）。
+/// 业务里用到的 ID/数量都远小于 2^53，统一转回 int 使用。
+int parseInt64(Object? v) {
+  if (v == null) return 0;
+  if (v is int) return v;
+  if (v is num) return v.toInt();
+  if (v is String) return int.tryParse(v) ?? 0;
+  return 0;
+}
+
+/// 可空版本，用于"未设置"语义。
+int? parseInt64OrNull(Object? v) {
+  if (v == null) return null;
+  if (v is int) return v;
+  if (v is num) return v.toInt();
+  if (v is String) return int.tryParse(v);
+  return null;
+}

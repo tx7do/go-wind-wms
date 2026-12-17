@@ -1,3 +1,4 @@
+import 'package:go_wind_wms/src/core/utilities/convert.dart';
 import 'package:dio/dio.dart' show DioException;
 import 'package:get_it/get_it.dart' show GetIt;
 
@@ -38,9 +39,9 @@ class WmsRepositoryImpl implements WmsRepository {
       final q = await _dataSource.findInventory(warehouseCode, productCode);
       if (q == null) return null;
       return InventoryInfo(
-        locationId: q.locationId ?? 0,
+        locationId: parseInt64(q.locationId),
         productCode: q.productCode ?? '',
-        quantity: q.quantity ?? 0,
+        quantity: parseInt64(q.quantity),
       );
     } on DioException catch (e) {
       throw _toFailure(e);
@@ -96,7 +97,7 @@ class WmsRepositoryImpl implements WmsRepository {
             name: l.name ?? '',
             skuCode: l.skuCode ?? '',
             expiryDate: l.expiryDate,
-            remaining: l.remainingQuantity ?? 0,
+            remaining: parseInt64(l.remainingQuantity),
             status: l.lotStatus?.toString() ?? 'LOT_NORMAL',
           ),
       ];

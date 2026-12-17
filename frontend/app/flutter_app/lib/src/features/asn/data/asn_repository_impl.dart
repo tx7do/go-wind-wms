@@ -1,10 +1,13 @@
+import 'package:go_wind_wms/src/core/utilities/convert.dart';
 import 'package:dio/dio.dart' show DioException;
 import 'package:get_it/get_it.dart' show GetIt;
 
 import 'package:go_wind_wms/generated/api/app/service/v1/index.dart'
     show
         ApiClient,
-        AsnServiceV1AsnQcStatus,
+        AsnServiceV1AnnounceAsnRequest,
+        AsnServiceV1CancelAsnRequest,
+        AsnServiceV1CloseAsnRequest,
         AsnServiceV1GetAsnByNumberRequest,
         AsnServiceV1GetAsnRequest,
         PaginationPagingRequest,
@@ -58,7 +61,7 @@ class AsnRepositoryImpl implements AsnRepository {
   Future<AsnInfo> getById(int id) async {
     try {
       final dto = await _api.asnService.get(
-        AsnServiceV1GetAsnRequest(id: id),
+        AsnServiceV1GetAsnRequest(id: '$id'),
       );
       return AsnInfo.fromDto(dto);
     } on DioException catch (e) {
@@ -71,12 +74,12 @@ class AsnRepositoryImpl implements AsnRepository {
     try {
       final resp = await _api.asnService.receive(
         AsnServiceV1ReceiveAsnRequest(
-          asnId: asnId,
+          asnId: '$asnId',
           lines: lines
               .map(
                 (l) => AsnServiceV1ReceiveAsnLine(
-                  asnLineId: l.asnLineId,
-                  quantity: l.quantity,
+                  asnLineId: '${l.asnLineId}',
+                  quantity: '${l.quantity}',
                   qcStatus: l.qcStatus,
                   lotName: l.lotName,
                   expiryDate:
@@ -86,7 +89,7 @@ class AsnRepositoryImpl implements AsnRepository {
               .toList(),
         ),
       );
-      return resp.pickingId ?? 0;
+      return parseInt64(resp.pickingId);
     } on DioException catch (e) {
       throw _toFailure(e);
     }
@@ -97,19 +100,19 @@ class AsnRepositoryImpl implements AsnRepository {
     try {
       final resp = await _api.asnService.putaway(
         AsnServiceV1PutawayAsnRequest(
-          asnId: asnId,
+          asnId: '$asnId',
           lines: lines
               .map(
                 (l) => AsnServiceV1PutawayAsnLine(
-                  asnLineId: l.asnLineId,
-                  quantity: l.quantity,
-                  targetLocationId: l.targetLocationId,
+                  asnLineId: '${l.asnLineId}',
+                  quantity: '${l.quantity}',
+                  targetLocationId: '${l.targetLocationId}',
                 ),
               )
               .toList(),
         ),
       );
-      return resp.pickingId ?? 0;
+      return parseInt64(resp.pickingId);
     } on DioException catch (e) {
       throw _toFailure(e);
     }
@@ -124,6 +127,33 @@ class AsnRepositoryImpl implements AsnRepository {
       return (resp.items ?? const [])
           .map(LocationInfo.fromDto)
           .toList(growable: false);
+    } on DioException catch (e) {
+      throw _toFailure(e);
+    }
+  }
+
+  @override
+  Future<void> announce(int id) async {
+    try {
+      await _api.asnService.announce(AsnServiceV1AnnounceAsnRequest(id: '$id'));
+    } on DioException catch (e) {
+      throw _toFailure(e);
+    }
+  }
+
+  @override
+  Future<void> cancel(int id) async {
+    try {
+      await _api.asnService.cancel(AsnServiceV1CancelAsnRequest(id: '$id'));
+    } on DioException catch (e) {
+      throw _toFailure(e);
+    }
+  }
+
+  @override
+  Future<void> close(int id) async {
+    try {
+      await _api.asnService.close(AsnServiceV1CloseAsnRequest(id: '$id'));
     } on DioException catch (e) {
       throw _toFailure(e);
     }

@@ -11,4 +11,6 @@ class RouteNames {
   static const String asn = 'asn';
   static const String outbound = 'outbound';
   static const String asnDetail = 'asnDetail';
+  static const String scan = 'scan';
+  static const String profile = 'profile';
 }

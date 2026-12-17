@@ -1,5 +1,6 @@
 import 'dart:convert' show jsonEncode;
 
+import 'package:go_wind_wms/src/core/utilities/convert.dart';
 import 'package:dio/dio.dart' show DioException;
 import 'package:get_it/get_it.dart' show GetIt;
 
@@ -44,18 +45,18 @@ class ApprovalRepositoryImpl implements ApprovalRepository {
       return [
         for (final item in items)
           ApprovalInfo(
-            id: item.id ?? 0,
+            id: parseInt64(item.id),
             title: item.title ?? '',
             bizType: item.bizType ?? '',
             bizRef: item.bizRef ?? '',
             summary: item.summary ?? '',
             status: item.status?.toString() ?? 'PENDING',
-            applicantId: item.applicantId ?? 0,
-            approverId: item.approverId,
+            applicantId: parseInt64(item.applicantId),
+            approverId: parseInt64OrNull(item.approverId),
             comment: item.comment,
             createdAt: item.createdAt,
-            currentStep: item.currentStep ?? 1,
-            totalSteps: item.totalSteps ?? 1,
+            currentStep: parseInt64(item.currentStep ?? 1),
+            totalSteps: parseInt64(item.totalSteps ?? 1),
           ),
       ];
     } on DioException catch (e) {
@@ -68,7 +69,7 @@ class ApprovalRepositoryImpl implements ApprovalRepository {
     try {
       await _api.approvalRequestService.approve(
         ApprovalServiceV1ApproveApprovalRequestRequest(
-          id: id,
+          id: '$id',
           comment: (comment ?? '').isEmpty ? null : comment,
         ),
       );
@@ -82,7 +83,7 @@ class ApprovalRepositoryImpl implements ApprovalRepository {
     try {
       await _api.approvalRequestService.reject(
         ApprovalServiceV1RejectApprovalRequestRequest(
-          id: id,
+          id: '$id',
           comment: (comment ?? '').isEmpty ? null : comment,
         ),
       );
@@ -95,7 +96,7 @@ class ApprovalRepositoryImpl implements ApprovalRepository {
   Future<void> cancel(int id) async {
     try {
       await _api.approvalRequestService.cancel(
-        ApprovalServiceV1CancelApprovalRequestRequest(id: id),
+        ApprovalServiceV1CancelApprovalRequestRequest(id: '$id'),
       );
     } on DioException catch (e) {
       throw _toFailure(e);

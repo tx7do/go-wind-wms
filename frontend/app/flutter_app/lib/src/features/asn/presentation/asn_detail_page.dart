@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:go_wind_wms/generated/api/app/service/v1/index.dart'
     show AsnServiceV1AsnQcStatus, AsnServiceV1AsnStatus;
 import 'package:go_wind_wms/generated/l10n.dart';
+import 'package:go_wind_wms/src/core/constants/router_paths.dart';
 import 'package:go_wind_wms/src/features/asn/domain/asn_models.dart';
 import 'package:go_wind_wms/src/features/asn/presentation/asn_cubit.dart';
 import 'package:go_wind_wms/src/features/asn/presentation/asn_state.dart';
@@ -51,6 +53,7 @@ class _AsnDetailPageState extends State<AsnDetailPage> {
                       'asnInvalidInput' => loc.asnInvalidInput,
                       'asnUnauthorized' => loc.asnUnauthorized,
                       'asnNetwork' => loc.asnNetwork,
+                      'offlineQueued' => loc.offlineQueued,
                       _ => loc.asnUnknown,
                     },
                   ),
@@ -139,6 +142,7 @@ class _AsnDetailPageState extends State<AsnDetailPage> {
                   ),
                 ),
                 _statusChip(loc, asn.status),
+                _buildActions(context, loc, asn),
               ],
             ),
             const SizedBox(height: 6),
@@ -151,6 +155,72 @@ class _AsnDetailPageState extends State<AsnDetailPage> {
         ),
       ),
     );
+  }
+
+  /// header 右侧的更多动作：宣告到货 / 取消 / 完结。
+  Widget _buildActions(BuildContext context, S loc, AsnInfo asn) {
+    final isDraft = asn.status == AsnServiceV1AsnStatus.asnDraft;
+    final canCancel =
+        asn.status == AsnServiceV1AsnStatus.asnAnnounced ||
+            asn.status == AsnServiceV1AsnStatus.asnReceiving;
+    final canClose = canCancel;
+    if (!isDraft && !canCancel) return const SizedBox.shrink();
+
+    return PopupMenuButton<String>(
+      tooltip: loc.asnMoreActions,
+      onSelected: (value) => _onAction(context, loc, asn, value),
+      itemBuilder: (context) => [
+        if (isDraft)
+          PopupMenuItem(
+            value: 'announce',
+            child: Text(loc.asnActionAnnounce),
+          ),
+        if (canClose)
+          PopupMenuItem(value: 'close', child: Text(loc.asnActionClose)),
+        if (canCancel)
+          PopupMenuItem(value: 'cancel', child: Text(loc.asnActionCancel)),
+      ],
+    );
+  }
+
+  Future<void> _onAction(
+    BuildContext context,
+    S loc,
+    AsnInfo asn,
+    String action,
+  ) async {
+    final cubit = context.read<AsnCubit>();
+    final label = switch (action) {
+      'announce' => loc.asnActionAnnounce,
+      'close' => loc.asnActionClose,
+      _ => loc.asnActionCancel,
+    };
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(label),
+        content: Text(loc.asnActionConfirm(label, asn.asnNumber)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(loc.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(label),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    switch (action) {
+      case 'announce':
+        await cubit.announce(asn.id);
+      case 'close':
+        await cubit.closeAsn(asn.id);
+      default:
+        await cubit.cancel(asn.id);
+    }
   }
 
   Widget _buildLineTile(BuildContext context, S loc, AsnLineInfo line) {
@@ -191,6 +261,134 @@ class _AsnDetailPageState extends State<AsnDetailPage> {
       ),
       child: Text(label, style: TextStyle(color: color, fontSize: 12)),
     );
+  }
+
+  /// 扫库位码 → 按名称（忽略大小写与空白）匹配后回调选中；未命中提示。
+  Future<void> _scanLocationFor(
+    BuildContext context,
+    S loc,
+    List<LocationInfo> locations,
+    void Function(int id) onPicked,
+  ) async {
+    final code = await _scan(context);
+    if (code == null || !context.mounted) return;
+    final wanted = code.trim().toLowerCase();
+    for (final l in locations) {
+      if (l.name.trim().toLowerCase() == wanted) {
+        onPicked(l.id);
+        return;
+      }
+    }
+    _snack(context, loc.asnLocationNotFound);
+  }
+
+  /// 打开全屏扫码页，返回扫到的码文本（取消/空串返回 null）。
+  Future<String?> _scan(BuildContext context) async {
+    final code = await context.push<String>(AppRoutePath.scan);
+    if (code == null || code.isEmpty) return null;
+    return code;
+  }
+
+  /// 扫码累加数量：扫到的码匹配某行 SKU → 该行数量 +1（封顶 [cap]），
+  /// 未命中 → 提示。用于「扫一下 +1」的计数作业。
+  /// 命中行由 [onHit] 回调（可用来把提示或滚动定位到那行）。
+  Future<void> _scanQtyFor(
+    BuildContext context,
+    S loc,
+    List<AsnLineInfo> lines,
+    int Function(AsnLineInfo line) cap,
+    Map<int, TextEditingController> controllers,
+    void Function(AsnLineInfo line) onHit,
+  ) async {
+    final code = await _scan(context);
+    if (code == null || !context.mounted) return;
+    final wanted = code.trim().toLowerCase();
+    for (final line in lines) {
+      if (line.skuCode.trim().toLowerCase() != wanted) continue;
+      final limit = cap(line);
+      if (limit <= 0) {
+        _snack(context, loc.asnNothingToReceive);
+        return;
+      }
+      final c = controllers[line.id] ??= TextEditingController();
+      final current = int.tryParse(c.text.trim()) ?? 0;
+      if (current >= limit) {
+        _snack(context, loc.asnQtyAtLimit);
+        return;
+      }
+      c.text = '${current + 1}';
+      onHit(line);
+      return;
+    }
+    _snack(context, loc.asnSkuNotInOrder);
+  }
+
+  /// 弹日期选择器，选定后回写 YYYY-MM-DD。
+  Future<void> _pickExpiry(
+    BuildContext context,
+    TextEditingController controller,
+  ) async {
+    final now = DateTime.now();
+    final initial = DateTime.tryParse(controller.text.trim()) ??
+        now.add(const Duration(days: 365));
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(now.year - 1),
+      lastDate: DateTime(now.year + 20),
+      helpText: S.of(context).asnExpiryDate,
+    );
+    if (picked == null) return;
+    controller.text = _fmtDate(picked);
+  }
+
+  /// 解析扫码得到的效期文本。
+  ///
+  /// 兼容 YYYY-MM-DD / YYYYMMDD / YYYY/MM/DD / YYMMDD，以及 GS1 AI(17) 写法
+  /// （`17270630`、`(17)270630`、`]17270630`，含后续 AI 时只取前 6 位）。
+  /// 无法识别或日期溢出（如 2026-02-31）返回 null。
+  DateTime? _parseExpiry(String raw) {
+    var s = raw.trim().replaceAll(RegExp(r'^\]'), '');
+    final digits = s.replaceAll(RegExp(r'[^0-9]'), '');
+    final hasGs1Ai = RegExp(r'^(?:17[()=:]|\(17\))').hasMatch(s);
+    if (!hasGs1Ai &&
+        digits.length == 8 &&
+        s.length == 8 &&
+        !digits.startsWith('17')) {
+      s = digits; // 纯 8 位 YYYYMMDD
+    } else if (hasGs1Ai) {
+      final m = RegExp(r'^(?:17[()=:]?|\(17\))(\d{6})').firstMatch(s);
+      if (m == null) return null;
+      s = m.group(1)!;
+    } else {
+      final gs1 = RegExp(r'^(?:17[()=:]?)?(\d{6})(?:\d*|\(10\).*)$')
+          .firstMatch(s);
+      if (gs1 != null) s = gs1.group(1)!;
+    }
+    s = s.replaceAll(RegExp(r'[^0-9]'), '');
+    if (s.length == 6) s = '20$s'; // YYMMDD
+    if (s.length != 8) return null;
+    final y = int.tryParse(s.substring(0, 4));
+    final m = int.tryParse(s.substring(4, 6));
+    final d = int.tryParse(s.substring(6, 8));
+    if (y == null || m == null || d == null) return null;
+    final dt = DateTime(y, m, d);
+    // 回推校验，排掉 2026-02-31 这类溢出日期。
+    if (dt.year != y || dt.month != m || dt.day != d) return null;
+    return dt;
+  }
+
+  String _fmtDate(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+
+  void _snack(BuildContext context, String text) {
+    // 弹层/扫码回调可能在 async gap 后到达，用 maybeOf + mounted 守卫。
+    if (!context.mounted) return;
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
   }
 
   // ═══════════════════════ 收货 ═══════════════════════
@@ -257,6 +455,23 @@ class _AsnDetailPageState extends State<AsnDetailPage> {
                                             labelText: loc.asnReceiveQty,
                                             isDense: true,
                                             border: const OutlineInputBorder(),
+                                            suffixIcon: IconButton(
+                                              icon: const Icon(
+                                                  Icons.qr_code_scanner),
+                                              tooltip: loc.scanQtyAddOne,
+                                              onPressed: () => _scanQtyFor(
+                                                sheetContext,
+                                                loc,
+                                                asn.lines
+                                                    .where((l) =>
+                                                        l.remainingToReceive >
+                                                        0)
+                                                    .toList(),
+                                                (l) => l.remainingToReceive,
+                                                controllers,
+                                                (_) => setSheetState(() {}),
+                                              ),
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -268,23 +483,34 @@ class _AsnDetailPageState extends State<AsnDetailPage> {
                                             label: Text(loc.asnQcPass),
                                           ),
                                           ButtonSegment(
+                                            value: 'PENDING',
+                                            label: Text(loc.asnQcPending),
+                                          ),
+                                          ButtonSegment(
                                             value: 'FAIL',
                                             label: Text(loc.asnQcFail),
                                           ),
                                         ],
+                                        showSelectedIcon: false,
                                         selected: {
-                                          (qc[line.id] ??
-                                                  AsnServiceV1AsnQcStatus.qcPass) ==
-                                              AsnServiceV1AsnQcStatus.qcPass
-                                              ? 'PASS'
-                                              : 'FAIL'
+                                          switch (qc[line.id]) {
+                                            AsnServiceV1AsnQcStatus.qcPending =>
+                                              'PENDING',
+                                            AsnServiceV1AsnQcStatus.qcFail =>
+                                              'FAIL',
+                                            _ => 'PASS',
+                                          }
                                         },
                                         onSelectionChanged: (selection) {
                                           setSheetState(() {
-                                            qc[line.id] = selection.first ==
-                                                    'PASS'
-                                                ? AsnServiceV1AsnQcStatus.qcPass
-                                                : AsnServiceV1AsnQcStatus.qcFail;
+                                            qc[line.id] = switch (
+                                                selection.first) {
+                                              'PENDING' => AsnServiceV1AsnQcStatus
+                                                  .qcPending,
+                                              'FAIL' => AsnServiceV1AsnQcStatus
+                                                  .qcFail,
+                                              _ => AsnServiceV1AsnQcStatus.qcPass,
+                                            };
                                           });
                                         },
                                       ),
@@ -298,6 +524,19 @@ class _AsnDetailPageState extends State<AsnDetailPage> {
                                       labelText: loc.asnLotName,
                                       isDense: true,
                                       border: const OutlineInputBorder(),
+                                      suffixIcon: IconButton(
+                                        icon: const Icon(
+                                            Icons.qr_code_scanner),
+                                        tooltip: loc.scanTitle,
+                                        onPressed: () async {
+                                          final code = await _scan(
+                                              sheetContext);
+                                          if (code == null) return;
+                                          (lotControllers[line.id] ??=
+                                                  TextEditingController())
+                                              .text = code;
+                                        },
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(height: 6),
@@ -305,11 +544,40 @@ class _AsnDetailPageState extends State<AsnDetailPage> {
                                     controller: expiryControllers[line.id] ??=
                                         TextEditingController(),
                                     keyboardType: TextInputType.datetime,
+                                    readOnly: true,
+                                    onTap: () => _pickExpiry(
+                                      sheetContext,
+                                      expiryControllers[line.id]!,
+                                    ),
                                     decoration: InputDecoration(
                                       labelText: loc.asnExpiryDate,
                                       hintText: 'YYYY-MM-DD',
                                       isDense: true,
                                       border: const OutlineInputBorder(),
+                                      // 点击即开日期选择器；无日历可选的场景（扫批次码带效期）
+                                      // 走右侧扫码，扫到的值直接填入。
+                                      suffixIcon: IconButton(
+                                        icon: const Icon(
+                                            Icons.qr_code_scanner),
+                                        tooltip: loc.scanTitle,
+                                        onPressed: () async {
+                                          final code =
+                                              await _scan(sheetContext);
+                                          if (code == null ||
+                                              !sheetContext.mounted) {
+                                            return;
+                                          }
+                                          final d = _parseExpiry(code);
+                                          if (d == null) {
+                                            _snack(sheetContext,
+                                                loc.asnExpiryInvalid);
+                                            return;
+                                          }
+                                          (expiryControllers[line.id] ??=
+                                                  TextEditingController())
+                                              .text = _fmtDate(d);
+                                        },
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -347,14 +615,9 @@ class _AsnDetailPageState extends State<AsnDetailPage> {
                             final expiryRaw =
                                 expiryControllers[line.id]?.text.trim();
                             if (expiryRaw != null && expiryRaw.isNotEmpty) {
-                              expiry = DateTime.tryParse(expiryRaw);
+                              expiry = _parseExpiry(expiryRaw);
                               if (expiry == null) {
-                                ScaffoldMessenger.of(context)
-                                  ..hideCurrentSnackBar()
-                                  ..showSnackBar(
-                                    SnackBar(
-                                        content: Text(loc.asnExpiryInvalid)),
-                                  );
+                                _snack(context, loc.asnExpiryInvalid);
                                 return;
                               }
                             }
@@ -439,6 +702,14 @@ class _AsnDetailPageState extends State<AsnDetailPage> {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
+                      if (asn.lines.any(
+                          (l) => !l.isQcPass && l.receivedQty > l.putawayQty)) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          loc.asnPutawayQcPendingHint,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       Flexible(
                         child: ListView(
@@ -475,6 +746,27 @@ class _AsnDetailPageState extends State<AsnDetailPage> {
                                                 isDense: true,
                                                 border:
                                                     const OutlineInputBorder(),
+                                                suffixIcon: IconButton(
+                                                  icon: const Icon(
+                                                      Icons.qr_code_scanner),
+                                                  tooltip: loc.scanQtyAddOne,
+                                                  onPressed: () =>
+                                                      _scanQtyFor(
+                                                    sheetContext,
+                                                    loc,
+                                                    asn.lines
+                                                        .where((l) =>
+                                                            l.isQcPass &&
+                                                            l.remainingToPutaway >
+                                                                0)
+                                                        .toList(),
+                                                    (l) =>
+                                                        l.remainingToPutaway,
+                                                    controllers,
+                                                    (_) => setSheetState(
+                                                        () {}),
+                                                  ),
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -482,13 +774,29 @@ class _AsnDetailPageState extends State<AsnDetailPage> {
                                           Expanded(
                                             child:
                                                 DropdownButtonFormField<int>(
-                                              value: selectedLocation[line.id],
+                                              initialValue: selectedLocation[line.id],
+                                              isExpanded: true,
                                               decoration: InputDecoration(
                                                 labelText: loc
                                                     .asnPutawayTargetLocation,
                                                 isDense: true,
                                                 border:
                                                     const OutlineInputBorder(),
+                                                suffixIcon: IconButton(
+                                                  icon: const Icon(
+                                                      Icons.qr_code_scanner),
+                                                  tooltip: loc.scanTitle,
+                                                  onPressed: () =>
+                                                      _scanLocationFor(
+                                                    sheetContext,
+                                                    loc,
+                                                    locations,
+                                                    (id) => setSheetState(
+                                                        () => selectedLocation[
+                                                                line.id] =
+                                                            id),
+                                                  ),
+                                                ),
                                               ),
                                               items: locations
                                                   .map(
