@@ -12,12 +12,12 @@
 
 ---
 
-Warehouses, stock, and floor operations — the core of small 3PL, e-commerce, and factory-finished-goods warehouses — run as one system: multi-owner stock isolation, bin-level management, inbound/outbound movements (state machine + server-verified write-back), cross-warehouse transfers (single-transaction atomic), and idempotent stock reversal. Data is entered once and flows everywhere. No implementation consultants, no months-long rollout.
+Warehouses, stock, and floor operations — the core of small 3PL, e-commerce, and factory-finished-goods warehouses — run as one system: bin-level management, inbound/outbound movements (state machine + server-verified write-back), cross-warehouse transfers (single-transaction atomic), and FEFO lot/expiry control. Data is entered once and flows everywhere. No implementation consultants, no months-long rollout.
 
 **GoWind WMS in three sentences:**
 
 - **No implementation consultants** — Sign up and go: tenant, departments, roles, and admin are initialized automatically; permissions, approvals, internal messaging, and audit are all built in
-- **Up and running in half a day** — Admin console plus mobile PDA out of the box; the core flows — transfer, cycle count, stock verification — work from day one, with barcode scanning on the floor and a stock dashboard for management
+- **Up and running in half a day** — Admin console plus mobile PDA out of the box; the core flows — transfer, stock verification — work from day one, with barcode scanning on the floor and a stock dashboard for management
 - **Books always match the floor** — Odoo-style stock.quant/picking/move modeling: every stock change leaves a move-line execution record; quantity and cost are written back inside one transaction, fully traceable
 
 Developers are well served too: API-first (RESTful / gRPC dual protocol with auto-generated OpenAPI docs), microservices, and native i18n — see the [Tech Stack](#tech-stack) below.
@@ -39,20 +39,40 @@ Key consistency logic (over-receipt / oversell guards, transfer atomicity, lot l
 |:---:|:---:|
 | ![Stock dashboard](docs/screenshots/dashboard.png) | ![Warehouse management](docs/screenshots/warehouses.png) |
 | *Stock dashboard* | *Warehouse management* |
-| ![ASN (receive / putaway / close)](docs/screenshots/asn.png) | ![Pickings (transfer / count / outbound)](docs/screenshots/pickings.png) |
-| *ASN (receive / putaway / close)* | *Pickings (transfer / count / outbound)* |
+| ![ASN (receive / putaway / close)](docs/screenshots/asn.png) | ![Pickings (transfer / outbound)](docs/screenshots/pickings.png) |
+| *ASN (receive / putaway / close)* | *Pickings (transfer / outbound)* |
 | ![Stock quants & freeze](docs/screenshots/inventory.png) | ![Wave execution](docs/screenshots/waves.png) |
 | *Stock quants & freeze* | *Wave execution* |
 
-## Commercial Roadmap
+## Open Source vs Commercial
 
-The open-source edition focuses on the core warehouse operations loop. The following capabilities are planned for the commercial edition (closed source):
+GoWind WMS follows an open-core model: the open-source edition (MIT) covers the core warehouse operations loop — free for commercial use, customization, and self-hosting. The commercial edition (proprietary license) targets 3PL multi-owner and cross-border scenarios, shipped with deployment, training, and maintenance services. Both editions share the same foundation (the same multi-tenant base and inventory modeling), so upgrading is smooth.
 
-- Billing engine — multi-owner storage/handling fees & reconciliation (the open edition keeps the billing_event hook interface)
-- Third-party adapters — shipping labels, Kuaidi100, Cainiao, SF Bridge, GPS platforms
-- Blind-count orchestration, QC / handover stations, WCS device integration
+| Capability | Open Source | Commercial |
+|:--|:--:|:--|
+| Inbound (ASN booking → over-receipt-guarded receiving → QC gate → putaway), outbound (direct orders, waves, FEFO lot deduction) | ✅ | ✅ |
+| Stock engine (quant / move / lot, freeze, cross-warehouse transfer, aging report, dashboard) | ✅ | ✅ |
+| Multi-tenant base (org & permissions, approval rail, full-chain audit, messaging, EN/ZH/JA) | ✅ | ✅ |
+| Subscription & quota (plan catalog / tenant subscription / order & user quota guards) | ✅ | ✅ |
+| **Multi-owner isolation** (owner-level stock & cost isolation, owner-dedicated bins) | — | ✅ |
+| **Billing engine & wallet** (multi-basis auto invoicing, reconciliation, top-up & deduction, insufficient-balance outbound guard) | — | ✅ |
+| **Cross-border & customs** (declaration lifecycle, trade documents, container receiving, FNSKU / relabel, per-container receiving & per-carton split shipping) | — | ✅ |
+| **Reverse logistics & VAS** (RMA closed loop, value-added service orders & batch labeling) | — | ✅ |
+| **Serial numbers** full-lifecycle tracking, cycle-count workstation | — | ✅ |
+| **Open ecosystem** (OpenAPI keys, webhooks, data import/export jobs, carrier connectors, print template designer) | — | ✅ |
+| **Reporting & BI** (self-serve dashboards, report subscriptions, ops metrics), monitoring & alerts | — | ✅ |
+| **Enterprise governance** (MFA, OAuth2 + PKCE, online sessions, runtime config center) | — | ✅ |
+| **Freight & transport** (shipments, shipping rates, loading & handover) | — | ✅ |
+| Implementation & support | Community | Deployment / data migration / training / maintenance (annual) |
 
-> Roadmap: M1 inbound (ASN → receiving → QC → putaway) → M2 outbound (wave → picking → packing → handover) → M3 inventory operations (cycle count, freeze, snapshot, aging reports) → M4 multi-owner billing → M5 third-party integrations (shipping labels etc.) → M6 demo site & official release.
+**How to choose:**
+
+- **Open source**: single / few self-operated warehouses where books-matching-floor matters most; teams with developers who want deep customization; start with the core loop and evolve as the business grows.
+- **Commercial**: 3PL warehouses that must auto-invoice owners by billing rules; cross-border warehouses with customs, freight-in, and FNSKU relabeling; integration with carriers / marketplaces / ERP; delivery and maintenance guarantees.
+
+**Upgrade path**: the open edition keeps the `billing_event` hook interface and shares the same foundation and inventory modeling with the commercial edition — upgrade smoothly as the business grows, with historical data migrated. No rewrite.
+
+**Try the commercial edition**: portal & online demo at [wms.gowind.cloud](https://wms.gowind.cloud/) — request a demo account via the contact below.
 
 ## Core Features
 
@@ -88,17 +108,18 @@ The open-source edition focuses on the core warehouse operations loop. The follo
 | Direct Outbound | Outbound orders created directly (consignee + lines), confirm → validate in a single transaction, atomic negative-stock-guarded deduction |
 | FEFO Lot Deduction | Unassigned outbound picks auto-split lots by expiry ascending; 409 on shortage; expiry recorded at receiving |
 | Wave Execution | Multiple confirmed outbound pickings executed as one wave (single failure never blocks, retryable, auto-completion) |
-| Stock Freeze | Frozen quants cannot be deducted by outbound (counting/transfers unaffected), one-click freeze/unfreeze |
+| Stock Freeze | Frozen quants cannot be deducted by outbound (transfers unaffected), one-click freeze/unfreeze |
+| Cross-Warehouse Transfer | INTERNAL picking with explicit source/target warehouses (both required), executed atomically in a single transaction |
 | Aging Report | On-hand quantity bucketed by last inbound time (30/60/90/180+ days), filterable by warehouse |
 | Executive Dashboard | Warehouse count / SKU count / total stock / movement count / low-stock list / 30-day trend |
 | Subscription & Quota | Plan catalog + tenant subscription + read-only on expiry + monthly order/user quota guard |
 | Approval Rail (generic) | Generic approval skeleton (multi-level flows, self-approval blocked, in-app notification on resolution) |
-| Mobile business features | PDA scanning: receive/putaway, outbound confirm/validate, approval center, executive dashboard |
+| Mobile business features | PDA scanning: receive/putaway, outbound confirm/validate, internal transfer, approval center, executive dashboard |
 
 
 ## Tech Stack
 
-[![Go Version](https://img.shields.io/badge/Go-1.25+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![Go Version](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 [![Vue](https://img.shields.io/badge/Vue-3.x-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org/)
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/)
 [![Kratos](https://img.shields.io/badge/Kratos-2.9-00ADD8?logo=go&logoColor=white)](https://go-kratos.dev/)
@@ -109,7 +130,7 @@ The open-source edition focuses on the core warehouse operations loop. The follo
 
 | Layer | Technology | Description |
 |:---|:---|:---|
-| Language | [Go 1.25+](https://go.dev/) | High-performance compiled language |
+| Language | [Go 1.26+](https://go.dev/) | High-performance compiled language |
 | Framework | [go-kratos](https://go-kratos.dev/) | Microservice framework |
 | DI | Hand-written assembly (`wiring.go`) | No DI framework; `make register` assists module registration |
 | ORM | [Ent](https://entgo.io/) | Go entity framework |
@@ -160,9 +181,9 @@ go-wind-wms/
 
 ### Prerequisites
 
-- Go 1.25+
+- Go 1.26+
 - Docker & Docker Compose
-- Node.js 18+ & pnpm
+- Node.js 22 LTS & pnpm
 - Flutter SDK
 - buf (Protobuf toolchain)
 
@@ -181,10 +202,13 @@ cd backend
 ### 2. Start Backend
 
 ```bash
-# Recommended: use gow CLI
-gow run admin
-gow run app
+# Recommended: use gow CLI (installed by scripts/env/install_unix_dev.sh)
+gow run admin   # Admin BFF (REST :6900)
+gow run core    # Core business service (the only service that connects to the database, required)
+gow run app     # Mobile BFF (REST :6700, used by the PDA app)
 ```
+
+> admin/app do not connect to the database directly — they discover core-service via etcd and forward business requests. With only the BFFs running, all business APIs are unavailable. For production deployment & operations (PM2 / HTTPS / backup / security checklist), see the [Deployment Guide](./docs/deployment.md).
 
 ### 3. Start Frontend
 
@@ -225,7 +249,9 @@ make test
 
 ## Contact
 
-- WeChat: `yang_lin_bo` (Note: `go-wind-wms`)
+- WeChat: `yang_lin_bo`
+  - Open-source usage / customization: note `go-wind-wms`
+  - Commercial edition / private deployment / implementation: note `商业版` (commercial)
 
 ## Contributing
 

@@ -2,7 +2,7 @@
 
 > 本指南面向负责把 GoWind WMS 部署到生产环境的运维/后端人员，覆盖：依赖服务、后端微服务、管理后台前端、移动端发布的完整部署路径，以及配置改造、安全清单、备份恢复、升级与已知问题。
 >
-> 开发环境搭建见根 [README](../README.md)「快速开始」；脚本细节见 [backend/scripts/README.md](../backend/scripts/README.md)。基于 2026-08-29 的 main 分支编写。
+> 开发环境搭建见根 [README](../README.md)「快速开始」；脚本细节见 [backend/scripts/README.md](../backend/scripts/README.md)。基于 2026-08-29 的 main 分支编写；2026-12-17 复核与当前 main 对齐（修正运维端口、演示数据说明，新增移动端真机适配注意事项）。
 
 ---
 
@@ -243,7 +243,7 @@ compose 默认密码与各服务 configs 的默认值**已统一**为演示值 `
 2. 启动 core-service：ent 自动迁移建全部表（`migrate: true`）
 3. 启动逻辑自动写入：角色/权限模板、内置权限点，以及默认管理员 **admin / admin**
 
-**演示数据（可选）**：`backend/sql/postgresql-demo-data.sql` 内含演示租户 `tenant_admin`（密码同 admin）、商品/库存/采购/财务/审批样例数据，适合给客户做演示环境。
+**演示数据（可选）**：`backend/sql/postgresql-demo-data.sql` 内含演示租户 `tenant_admin`（密码同 admin），样例数据覆盖：组织/角色/权限/字典/任务/站内信分类/登录策略 + 仓库/库位/商品/库存（quant/move/move-line）/拣货单/ASN 及明细，适合给客户做演示环境。
 
 > ⚠️ 该文件开头会对 20 张业务表执行 `TRUNCATE ... RESTART IDENTITY CASCADE`——**只能在空演示库导入，绝不能在已有真实数据的库上执行**。`mysql-demo-data.sql` 仅用于 MySQL 8.0+ 的特殊场景，且与 PG 版内容并非逐字段同步（以 PG 版为准）。
 
@@ -288,6 +288,15 @@ flutter build apk --release    # 或 appbundle / ipa
 ```
 
 `AES_KEY` 等密钥字段保持默认即可（见[第 14 章](#14-已知问题与坑)「仍然需要注意」第 1 条——该密钥后端侧硬编码于上游库，**不要单方面修改**，否则登录解密失败）。
+
+### 8.1 真机适配与扫码硬件（自部署必读）
+
+当前版本的扫码输入方式是**文本框 + 硬件扫码枪 HID（键盘模拟）模式**：把扫码枪配置为「键盘模式 + 回车后缀」，焦点落在输入框即可直接扫码，App 侧无需任何适配。两点提醒：
+
+- **广播模式（KeyEvent）与摄像头扫码需要二次开发**：摄像头扫码依赖已声明但功能尚未发布；广播模式需在 App 端注册接收器。仅 HID 模式开箱可用。
+- **SSE 实时推送需真机验证**：消息/通知走 app-service `:6701` 的 `/events` 长连接（反代配置见第 9 章），移动网络切换、App 前后台切换时的断线重连必须真机回归，模拟器测不出这类问题。
+
+给自部署/二开团队的能力提示：移动端是独立于 Go 后端与 Web 前端的第三个技术栈（Flutter）。真机侧的问题——扫码硬件各家型号的配置差异、断网与长连接保活、APK 签名与分发——都需要现场排查，无法纯远程解决；团队需具备 Flutter 与 Android 打包发布能力，工业 PDA 场景优先 Android。
 
 ## 9. 反向代理与 HTTPS
 
@@ -413,11 +422,11 @@ curl -s http://127.0.0.1:6700/ >/dev/null && echo app-ok
 | 事项 | 现状与做法 |
 |:---|:---|
 | 进程守护 | PM2 自动重启；`pm2 status` / `pm2 logs go_wind_wms-admin` |
-| 健康检查 | 依赖容器在 `docker-compose.yaml` 中已带 healthcheck（pg_isready / redis-cli ping / etcdctl endpoint health / minio health）；应用服务**没有专用健康端点**（无 /healthz），用端口探测（6600/6700）或 `pm2 status` 判断存活；接入监控建议用 TCP 探测 |
+| 健康检查 | 依赖容器在 `docker-compose.yaml` 中已带 healthcheck（pg_isready / redis-cli ping / etcdctl endpoint health / minio health）；应用服务**没有专用健康端点**（无 /healthz），用端口探测（PM2 模式 6900/6700，全容器化 6600/6700）或 `pm2 status` 判断存活；接入监控建议用 TCP 探测 |
 | 指标 | 未暴露 Prometheus 端点 |
 | 链路追踪 | Jaeger UI `http://<服务器>:16686`（生产建议不对公网开放）；采样率见 5.3 |
 | 业务日志 | 各服务 `./logs/info.log`（滚动 1MB×5，30 天）+ PM2 stdout/stderr.log |
-| Swagger | 默认关闭；需要时把对应服务 `server.yaml` 的 `enable_swagger` 改 `true`，访问 `http://<host>:6600/docs/`，**用完关闭**，勿对公网开放 |
+| Swagger | 默认关闭；需要时把对应服务 `server.yaml` 的 `enable_swagger` 改 `true`，访问 `http://<host>:6900/docs/`（admin，全容器化端口 6600）或 `http://<host>:6700/docs/`（app），**用完关闭**，勿对公网开放 |
 | 定时任务 | core 内嵌 Asynq worker（Redis DB 1），任务定义见 `sys_tasks` 表 |
 | Redis 运维 | 生产 compose 使用官方 `redis:8.2-alpine`（未禁用 FLUSHDB/FLUSHALL/CONFIG，防误删依赖密码与 127.0.0.1 回环绑定），运维脚本请勿随意 FLUSH |
 
