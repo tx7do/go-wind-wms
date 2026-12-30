@@ -8,7 +8,7 @@
 
 [![Go Version](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)](https://go.dev/) [![Vue](https://img.shields.io/badge/Vue-3.x-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org/) [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/) [![Kratos](https://img.shields.io/badge/Kratos-2.9-00ADD8?logo=go&logoColor=white)](https://go-kratos.dev/) [![Last Commit](https://img.shields.io/github/last-commit/tx7do/go-wind-wms?style=flat-square)](https://github.com/tx7do/go-wind-wms/commits/main) [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)](https://makeapullrequest.com)
 
-[English](./README.en-US.md) | [中文](./README.md) | **日本語**
+[English](./README.md) | [中文](./README.zh-CN.md) | **日本語**
 
 </div>
 
