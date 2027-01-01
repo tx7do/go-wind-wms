@@ -1,0 +1,21 @@
+# Codecov configuration: https://docs.codecov.com/docs/codecov-yaml
+coverage:
+  status:
+    # Baselines are low today (backend 5.9%, admin 3.8% of hand-written code);
+    # report trends without gating merges until the suites grow.
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true
+
+ignore:
+  # Generated Go code: protobuf stubs (buf) and the ent ORM tree.
+  - "backend/api/gen"
+  - "backend/app/core/service/internal/data/ent"
+  # Admin build output.
+  - "frontend/admin/apps/*/dist"
+  # Flutter codegen (none committed today; future-proof).
+  - "frontend/app/flutter_app/lib/**/*.g.dart"
+  - "frontend/app/flutter_app/lib/**/*.freezed.dart"
