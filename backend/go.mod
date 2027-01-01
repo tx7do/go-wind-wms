@@ -27,7 +27,7 @@ require (
 	github.com/tx7do/go-crud/entgo v0.2.6
 	github.com/tx7do/go-crud/pagination v0.1.0
 	github.com/tx7do/go-crud/viewer v0.0.9
-	github.com/tx7do/go-utils v1.1.40
+	github.com/tx7do/go-utils v1.1.46
 	github.com/tx7do/go-utils/aggregator v0.0.5
 	github.com/tx7do/go-utils/captcha v0.0.4
 	github.com/tx7do/go-utils/copierutil v0.0.8

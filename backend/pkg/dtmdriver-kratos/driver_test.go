@@ -1,3 +1,8 @@
+//go:build integration
+
+// Manual smoke tests against a live registry (Consul/etcd) and DTM server on
+// fixed local ports. Run with: go test -tags=integration ./pkg/dtmdriver-kratos/
+
 package driver
 
 import (

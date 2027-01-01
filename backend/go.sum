@@ -456,6 +456,8 @@ github.com/tx7do/go-crud/viewer v0.0.9 h1:0yNjgijY6cTumw5DrBhwroNrKLDeE/Bldl6OH/
 github.com/tx7do/go-crud/viewer v0.0.9/go.mod h1:t5MGistb4OfREu9aMj85eeYJqswnNpFRWgbL4nHTXiY=
 github.com/tx7do/go-utils v1.1.40 h1:PA6ZpBRbYZNUc3xiSP6oRhMGa9iCXLzF5pwvZHJmpZQ=
 github.com/tx7do/go-utils v1.1.40/go.mod h1:A5zjhW0UTM6veYuCbq7/mcwDXaBw8UhBnvaLSwURBRg=
+github.com/tx7do/go-utils v1.1.46 h1:CmTkIXxL+rIjla1SbM8LxfyYGqiq9I2LOCwBTkXc3mc=
+github.com/tx7do/go-utils v1.1.46/go.mod h1:A5zjhW0UTM6veYuCbq7/mcwDXaBw8UhBnvaLSwURBRg=
 github.com/tx7do/go-utils/aggregator v0.0.5 h1:JId6VIcIR27fMgxvwRPvcY3/9WBGZJKyKvZOdjKNJfc=
 github.com/tx7do/go-utils/aggregator v0.0.5/go.mod h1:HCSOKLV4YfhiHm9unbqiJi2UAY3xo2oVvfUGSREW3+c=
 github.com/tx7do/go-utils/captcha v0.0.4 h1:Q5kKDNm+mN89uhz6O1f18B6UAI6DWAlJP9icJEHh308=

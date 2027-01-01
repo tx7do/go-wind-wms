@@ -1,3 +1,8 @@
+//go:build integration
+
+// Manual smoke tests against a live MinIO on 127.0.0.1:9000 with pre-seeded
+// objects. Run with: go test -tags=integration ./pkg/oss/
+
 package oss
 
 import (
