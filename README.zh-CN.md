@@ -4,6 +4,8 @@
 
 # GoWind WMS
 
+**开箱即用的小型 3PL / 电商仓库 WMS：库位级库存、状态机出入库、单事务原子移库与 FEFO 批次效期——半天上线**
+
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE) [![codecov](https://codecov.io/gh/tx7do/go-wind-wms/graph/badge.svg)](https://codecov.io/gh/tx7do/go-wind-wms)
 
 [![Go Version](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)](https://go.dev/) [![Vue](https://img.shields.io/badge/Vue-3.x-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org/) [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/) [![Kratos](https://img.shields.io/badge/Kratos-2.9-00ADD8?logo=go&logoColor=white)](https://go-kratos.dev/) [![Last Commit](https://img.shields.io/github/last-commit/tx7do/go-wind-wms?style=flat-square)](https://github.com/tx7do/go-wind-wms/commits/main) [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)](https://makeapullrequest.com)
