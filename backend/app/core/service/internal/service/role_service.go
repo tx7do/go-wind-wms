@@ -12,6 +12,7 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	"github.com/tx7do/go-crud/viewer"
 	"google.golang.org/protobuf/types/known/emptypb"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	"go-wind-wms/app/core/service/internal/data"
 
@@ -154,9 +155,78 @@ func (s *RoleService) Get(ctx context.Context, req *permissionV1.GetRoleRequest)
 	return resp, nil
 }
 
+func hasMaskPath(mask *fieldmaskpb.FieldMask, names ...string) bool {
+	if mask == nil {
+		return true
+	}
+	for _, p := range mask.GetPaths() {
+		for _, n := range names {
+			if p == n {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// validatePermissionsSubsetOfCaller 校验请求要授予的权限集必须是操作者自身权限的子集。
+// 平台/系统上下文放行；租户或非平台操作者不得为角色授予自己未持有的权限
+//（防止租户管理员自建包含 sys:platform_admin 的角色进行越权）。
+func (s *RoleService) validatePermissionsSubsetOfCaller(ctx context.Context, wantPerms []int64) error {
+	if len(wantPerms) == 0 {
+		return nil
+	}
+
+	vc, exist := viewer.FromContext(ctx)
+	if !exist || vc == nil {
+		return nil
+	}
+
+	if vc.IsPlatformContext() || vc.IsSystemContext() {
+		return nil
+	}
+
+	callerUserID := int64(vc.UserID())
+	if callerUserID == 0 {
+		return permissionV1.ErrorForbidden("operator identity is required")
+	}
+
+	return s.checkUserHoldsPermissions(ctx, callerUserID, wantPerms)
+}
+
+func (s *RoleService) checkUserHoldsPermissions(ctx context.Context, callerUserID int64, wantPerms []int64) error {
+	held, err := s.roleRepo.ListPermissionIDsByUserID(ctx, callerUserID)
+	if err != nil {
+		s.log.Errorf("list operator [%d] permissions failed: %v", callerUserID, err)
+		return err
+	}
+
+	capSet := make(map[int64]struct{}, len(held))
+	for _, id := range held {
+		capSet[id] = struct{}{}
+	}
+
+	var exceeding int
+	for _, id := range wantPerms {
+		if _, ok := capSet[id]; !ok {
+			exceeding++
+		}
+	}
+	if exceeding > 0 {
+		return permissionV1.ErrorForbidden(
+			"%d permission(s) exceed the operator's granted permission set", exceeding)
+	}
+	return nil
+}
+
 func (s *RoleService) Create(ctx context.Context, req *permissionV1.CreateRoleRequest) (*emptypb.Empty, error) {
 	if req == nil || req.Data == nil {
 		return nil, identityV1.ErrorBadRequest("invalid parameter")
+	}
+
+	// 权限子集校验：禁止非平台操作者为角色授予自己不持有的权限（如 sys:platform_admin）
+	if err := s.validatePermissionsSubsetOfCaller(ctx, req.Data.GetPermissions()); err != nil {
+		return nil, err
 	}
 
 	if err := s.roleRepo.Create(ctx, req); err != nil {
@@ -194,6 +264,12 @@ func (s *RoleService) Update(ctx context.Context, req *permissionV1.UpdateRoleRe
 			req.Data.Type = nil
 			req.Data.Status = nil
 			req.Data.Code = nil
+		}
+	}
+
+	if hasMaskPath(req.UpdateMask, "permissions") {
+		if err := s.validatePermissionsSubsetOfCaller(ctx, req.Data.GetPermissions()); err != nil {
+			return nil, err
 		}
 	}
 

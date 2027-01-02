@@ -157,8 +157,9 @@ func (s *AuthenticationService) authorizeAndEnrichUserTokenPayloadUserTenantRela
 	tokenPayload.Roles = roleCodes
 
 	// 管理员旗标：由权限码直接置位（权限码来自 DB，客户端不可伪造）。
-	// 下游服务（admin 转发层的服务内闸门）据此判断管理动作，避免各自再查一遍库。
-	tokenPayload.IsPlatformAdmin = trans.Ptr(containsPermission(permissionCodes, constants.SystemPlatformAdminPermissionCode))
+	// 平台管理员仅限平台租户（tenantID == 0）且持有 sys:platform_admin 权限，
+	// 防止租户角色误配或恶意注入该权限后获得跨租户平台管理权限。
+	tokenPayload.IsPlatformAdmin = trans.Ptr(tenantID == 0 && containsPermission(permissionCodes, constants.SystemPlatformAdminPermissionCode))
 	tokenPayload.IsTenantAdmin = trans.Ptr(containsPermission(permissionCodes, constants.SystemTenantManagerPermissionCode))
 
 	return nil
